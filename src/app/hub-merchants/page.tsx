@@ -7,7 +7,8 @@ type SearchParams = Promise<{ q?: string; status?: string; plan?: string; page?:
 export default async function HubMerchantsPage({ searchParams }: { searchParams: SearchParams }) {
   await requirePortalOwner();
   const params = await searchParams;
-  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);\n  const data = await getHubMerchants({page,pageSize:25,q:params.q,status:params.status,plan:params.plan});
+  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const data = await getHubMerchants({page,pageSize:25,q:params.q,status:params.status,plan:params.plan});
   const status = params.status ?? "";
   const plan = params.plan ?? "";
   const visible = data?.merchants ?? [];
