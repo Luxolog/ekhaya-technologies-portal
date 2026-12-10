@@ -31,8 +31,11 @@ export default async function DashboardPage() {
         <div className="nav-label">Master workspace</div>
         <a className="nav-item active" href="/">Overview</a>
         <a className="nav-item" href="#platforms">All platforms</a>
-        <a className="nav-item" href="/hub">Hub overview</a>\n        <a className="nav-item" href="/hub-merchants">Hub merchants</a>
-        <a className="nav-item" href="/price-checker">Price Checker overview</a>\n        <a className="nav-item" href="/sellers">Price Checker sellers</a>\n        <a className="nav-item" href="/price-checker/usage">Price Checker usage</a>
+        <a className="nav-item" href="/hub">Hub overview</a>
+        <a className="nav-item" href="/hub-merchants">Hub merchants</a>
+        <a className="nav-item" href="/price-checker">Price Checker overview</a>
+        <a className="nav-item" href="/sellers">Price Checker sellers</a>
+        <a className="nav-item" href="/price-checker/usage">Price Checker usage</a>
         <a className="nav-item" href="/partners">Partners & referrals</a>
         <div className="nav-label">Group administration</div>
         <a className="nav-item" href="#customers">Customers & accounts</a>
