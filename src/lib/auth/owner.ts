@@ -3,7 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 
 /**
  * Portal authorization is independent of Price Checker seller/partner roles.
- * Only owner_portal.portal_profiles can grant access to this application.
+ * The public view is security-invoker and the underlying owner_portal table
+ * applies the caller's own-row RLS policy.
  */
 export async function requirePortalOwner() {
   const supabase = await createClient();
@@ -12,8 +13,7 @@ export async function requirePortalOwner() {
   if (authError || !user) redirect("/login");
 
   const { data: profile, error } = await supabase
-    .schema("owner_portal")
-    .from("portal_profiles")
+    .from("portal_owner_profile")
     .select("role, status")
     .eq("user_id", user.id)
     .maybeSingle();
