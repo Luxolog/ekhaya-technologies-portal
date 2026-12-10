@@ -1,15 +1,15 @@
 import { requirePortalOwner } from "@/lib/auth/owner";
-import { getPriceCheckerSummary } from "@/lib/dashboard";
+import { getHubSummary, getPriceCheckerSummary } from "@/lib/dashboard";
 import LogoutButton from "./logout-button";
 
 const products = [
-  { key:"hub", title:"Ekhaya Hub", description:"Multi-tenant commerce platform for merchants to build, publish and manage their own online stores.", status:"Awaiting secure Hub summary API", detail:"Merchant, store and subscription oversight" },
+  { key:"hub", title:"Ekhaya Hub", description:"Multi-tenant commerce platform for merchants to build, publish and manage their own online stores.", status:hub ? "Connected · live summary" : "Awaiting signed Hub API credentials", detail:"Merchant, store and subscription oversight" },
   { key:"price-checker", title:"Ekhaya Price Checker", description:"Marketplace intelligence for sellers, including product price comparisons, search usage and credit management.", status:"Connected to shared Supabase project", detail:"Seller, subscriber and usage oversight" },
 ];
 
 export default async function DashboardPage() {
   const { user } = await requirePortalOwner();
-  const priceChecker = await getPriceCheckerSummary(user.id);
+  const [priceChecker, hub] = await Promise.all([getPriceCheckerSummary(user.id), getHubSummary()]);
 
   return (
     <div className="shell">
@@ -43,6 +43,14 @@ export default async function DashboardPage() {
           <article className="panel"><div className="metric-label">Partners</div><div className="metric-value">{priceChecker.partners}</div><div className="metric-note">{priceChecker.activePartners} active</div></article>
           <article className="panel"><div className="metric-label">Referrals</div><div className="metric-value">{priceChecker.referrals}</div><div className="metric-note">{priceChecker.searchesToday} searches and refreshes today</div></article>
         </section> : <section className="panel"><p className="notice">Price Checker summary is not available yet. The portal will not display placeholder counts as live data.</p></section>}
+
+        <div className="section-head"><h2>Ekhaya Hub overview</h2><span>{hub ? `Live data · updated ${new Date(hub.generatedAt).toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg" })}` : "Waiting for signed Hub integration"}</span></div>
+        {hub ? <section className="grid" aria-label="Ekhaya Hub metrics">
+          <article className="panel"><div className="metric-label">Merchants</div><div className="metric-value">{hub.summary.merchantCount}</div><div className="metric-note">{hub.summary.registrationsToday} registered today</div></article>
+          <article className="panel"><div className="metric-label">Stores</div><div className="metric-value">{hub.summary.storeCount}</div><div className="metric-note">{hub.summary.publishedStoreCount} published · {hub.summary.draftStoreCount} drafts · {hub.summary.suspendedStoreCount} suspended</div></article>
+          <article className="panel"><div className="metric-label">Subscriptions</div><div className="metric-value">{hub.summary.subscriptionCounts.active}</div><div className="metric-note">{hub.summary.subscriptionCounts.trialing} trialing · {hub.summary.subscriptionCounts.pastDue} past due</div></article>
+          <article className="panel"><div className="metric-label">Products & enquiries</div><div className="metric-value">{hub.summary.productCount}</div><div className="metric-note">{hub.summary.customerEnquiryCount} customer enquiries</div></article>
+        </section> : <section className="panel"><p className="notice">Hub remains separate from the Owner Portal database. Live merchant metrics will appear after the signed server-to-server credentials are configured.</p></section>}
 
         <div className="section-head"><h2>Connected platforms</h2><span>Independent products · central oversight</span></div>
         <section className="products">
