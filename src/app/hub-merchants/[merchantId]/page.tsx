@@ -7,7 +7,7 @@ export default async function HubMerchantDetailPage({ params }: { params: Promis
   const routeParams = await params;
   const merchantId = typeof routeParams.merchantId === "string" ? routeParams.merchantId : "";
   await requirePortalOwner("hub_merchant_profile", merchantId);
-  const data = await getHubMerchants();
+  const data = await getHubMerchants({ merchantId });
   const merchant = data?.merchants.find(item => item.id === merchantId);
   if (!merchant) notFound();
 
@@ -49,10 +49,9 @@ export default async function HubMerchantDetailPage({ params }: { params: Promis
           {store.domains.length===0?<p style={{color:"#8da4bb",fontSize:13}}>No custom domains connected.</p>:store.domains.map(domain=><div key={domain.domain} style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:13,flexWrap:"wrap"}}><span>{domain.domain}</span><span style={{color:"#8da4bb"}}>DNS: {domain.verificationStatus} · SSL: {domain.sslStatus}</span></div>)}
         </div>
       </article>)}</section>}
-    <p style={{color:"#8da4bb",fontSize:12,marginTop:20}}>Owner actions such as suspension, store unpublishing, plan changes and payment interventions are not enabled in this read-only milestone.</p>
+    <p style={{color:"#8da4bb",fontSize:12,marginTop:20}}>Owner actions such as suspension, store unpublishing, plan changes and payment interventions remain disabled until the controlled-action milestone is implemented and reviewed.</p>
   </main>;
 }
-
 
 const th={padding:"12px 10px",borderBottom:"1px solid #294257",color:"#8da4bb",fontWeight:600,whiteSpace:"nowrap" as const};
 const td={padding:"13px 10px",borderBottom:"1px solid #1b3043",verticalAlign:"top" as const};
