@@ -52,7 +52,6 @@ export async function getPriceCheckerSummary(): Promise<PriceCheckerSummary | nu
   }
 }
 
-
 export type HubSummary = {
   generatedAt: string;
   health: "healthy" | "degraded";
@@ -114,7 +113,6 @@ export async function getHubSummary(): Promise<HubSummary | null> {
   }
 }
 
-
 export type HubMerchant = {
   id: string;
   name: string;
@@ -148,21 +146,47 @@ export type HubMerchant = {
   }>;
 };
 
-export async function getHubMerchants(): Promise<{ merchants: HubMerchant[]; totalCount: number; truncated: boolean; generatedAt: string } | null> {
+export type HubMerchantPage = {
+  merchants: HubMerchant[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  truncated: boolean;
+  generatedAt: string;
+};
+
+export type HubMerchantQuery = {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  status?: string;
+  plan?: string;
+  merchantId?: string;
+};
+
+export async function getHubMerchants(query: HubMerchantQuery = {}): Promise<HubMerchantPage | null> {
   const endpoint = process.env.EKHAYA_HUB_MERCHANTS_URL;
   const secret = process.env.EKHAYA_HUB_INTEGRATION_SECRET;
   if (!endpoint || !secret) return null;
 
   try {
     const { createHmac, randomUUID } = await import("node:crypto");
+    const url = new URL(endpoint);
+    if (query.page) url.searchParams.set("page", String(query.page));
+    if (query.pageSize) url.searchParams.set("pageSize", String(query.pageSize));
+    if (query.search) url.searchParams.set("q", query.search);
+    if (query.status) url.searchParams.set("status", query.status);
+    if (query.plan) url.searchParams.set("plan", query.plan);
+    if (query.merchantId) url.searchParams.set("merchantId", query.merchantId);
+
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const nonce = randomUUID();
-    const pathname = new URL(endpoint).pathname;
+    const canonicalPath = `${url.pathname}${url.search}`;
     const signature = createHmac("sha256", secret)
-      .update(`${timestamp}.${nonce}.GET.${pathname}`)
+      .update(`${timestamp}.${nonce}.GET.${canonicalPath}`)
       .digest("hex");
 
-    const response = await fetch(endpoint, {
+    const response = await fetch(url, {
       method: "GET",
       headers: {
         "x-ekhaya-timestamp": timestamp,
@@ -177,6 +201,8 @@ export async function getHubMerchants(): Promise<{ merchants: HubMerchant[]; tot
       product?: string;
       generatedAt?: string;
       totalCount?: number;
+      page?: number;
+      pageSize?: number;
       truncated?: boolean;
       merchants?: HubMerchant[];
     };
@@ -184,6 +210,8 @@ export async function getHubMerchants(): Promise<{ merchants: HubMerchant[]; tot
     return {
       merchants: payload.merchants,
       totalCount: payload.totalCount ?? payload.merchants.length,
+      page: payload.page ?? query.page ?? 1,
+      pageSize: payload.pageSize ?? query.pageSize ?? 25,
       truncated: Boolean(payload.truncated),
       generatedAt: payload.generatedAt,
     };
