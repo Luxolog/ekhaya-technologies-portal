@@ -5,7 +5,7 @@ import { getHubMerchants } from "@/lib/dashboard";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function HubMerchantsPage({ searchParams }: { searchParams: SearchParams }) {
-  await requirePortalOwner();
+  await requirePortalOwner("hub_merchants");
   const params = await searchParams;
   const data = await getHubMerchants();
   const qValue = typeof params.q === "string" ? params.q : "";
