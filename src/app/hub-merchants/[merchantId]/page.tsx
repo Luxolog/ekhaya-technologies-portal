@@ -24,6 +24,20 @@ export default async function HubMerchantDetailPage({ params }: { params: Promis
       <article className="panel"><div className="metric-label">Products</div><div className="metric-value">{merchant.stores.reduce((sum,store)=>sum+store.productCount,0)}</div></article>
       <article className="panel"><div className="metric-label">Last activity</div><div className="metric-note">{merchant.lastActivityAt?new Date(merchant.lastActivityAt).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"}):"No sign-in recorded"}</div></article>
     </section>
+    <div className="section-head"><h2>Subscription and payment history</h2><span>Provider payloads and transaction secrets are not exposed</span></div>
+    {merchant.subscriptionHistory.length===0?<section className="panel"><p className="notice">No subscription history found.</p></section>:
+      <section style={{display:"grid",gap:14}}>{merchant.subscriptionHistory.map(subscription=><article className="panel" key={subscription.id}>
+        <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
+          <div><h3 style={{margin:"0 0 6px"}}>{subscription.plan} plan</h3><p style={{color:"#8da4bb",margin:0,fontSize:13}}>{subscription.provider ?? "No provider"} · Started {new Date(subscription.createdAt).toLocaleDateString("en-ZA",{timeZone:"Africa/Johannesburg"})}</p></div>
+          <span style={{color:subscription.status==="active"?"#43d6c5":"#e9c27a"}}>{subscription.status}</span>
+        </div>
+        <p style={{color:"#8da4bb",fontSize:12}}>Current period: {subscription.currentPeriodStart?new Date(subscription.currentPeriodStart).toLocaleDateString("en-ZA",{timeZone:"Africa/Johannesburg"}):"—"} to {subscription.currentPeriodEnd?new Date(subscription.currentPeriodEnd).toLocaleDateString("en-ZA",{timeZone:"Africa/Johannesburg"}):"—"} · Cancel at period end: {subscription.cancelAtPeriodEnd?"Yes":"No"}</p>
+        {subscription.payments.length===0?<p className="notice">No payment attempts recorded for this subscription.</p>:<div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left",fontSize:12}}>
+          <thead><tr>{["Provider","Amount","Status","Date"].map(label=><th key={label} style={th}>{label}</th>)}</tr></thead>
+          <tbody>{subscription.payments.map(payment=><tr key={payment.id}><td style={td}>{payment.provider}</td><td style={td}>{payment.currency} {payment.amount.toFixed(2)}</td><td style={td}>{payment.status}</td><td style={td}>{new Date(payment.createdAt).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})}</td></tr>)}</tbody>
+        </table></div>}
+      </article>)}</section>}
+
     <div className="section-head"><h2>Stores and domains</h2><span>Read-only profile</span></div>
     {merchant.stores.length===0?<section className="panel"><p className="notice">This merchant has not created a store yet.</p></section>:
       <section style={{display:"grid",gap:14}}>{merchant.stores.map(store=><article className="panel" key={store.id}>
