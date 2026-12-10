@@ -42,11 +42,13 @@ Development routes in `Luxolog/Ekhaya-POS`:
 
 - `GET /api/platform/owner-summary/v1` — aggregate business, product, stock, paid-sale and subscription metrics.
 - `GET /api/platform/owner-businesses/v1` — paginated business directory with owner and aggregate sales context.
+- `GET /api/platform/owner-activity/v1` — recent business, sale, inventory and subscription events without customer payment details or webhook payloads.
 
 Portal server variables:
 
 - `EKHAYA_POS_SUMMARY_URL`
 - `EKHAYA_POS_BUSINESSES_URL`
+- `EKHAYA_POS_ACTIVITY_URL`
 - `EKHAYA_POS_INTEGRATION_SECRET`
 
 Replay protection uses the POS database migration `database/migrations/0011_owner_portal_api_nonces.sql`. POS sale totals are merchant-recorded customer sales; they are not Ekhaya Technologies subscription revenue and must not be combined with platform subscription income.
@@ -77,6 +79,6 @@ The portal's own records remain isolated in the `owner_portal` schema of this pr
 
 - Product systems remain the source of truth for their users, merchants, businesses, transactions, subscriptions and payments.
 - The portal is read-only against Hub and POS. It does not merge independent transaction or payment ledgers.
-- Account linking requires proof of control of both accounts; matching email addresses alone is insufficient.
+- Account linking requires proof of control of both accounts; matching email addresses alone is insufficient. The owner directory displays only active links with a recorded proof-verification timestamp. POS account-link support requires portal migration `0005_allow_pos_account_links.sql` after migration 0004.
 - Production-connected status requires configured production URLs and secrets, verified applied migrations in the target databases, and end-to-end requests against real source data.
 - CI success proves only the checks executed by that workflow. It does not establish production connectivity, production migration state, or deployment readiness.
