@@ -70,7 +70,7 @@ export default async function DashboardPage() {
           <Metric label="Connected data sources" value={connectedCount} note="Hub, POS and Price Checker source checks" />
           <Metric label="Price Checker sellers" value={priceChecker?.sellerAccounts ?? "—"} note={priceChecker ? `${priceChecker.activeSellerAccounts} active accounts` : "Live connection unavailable"} />
           <Metric label="Price Checker subscriptions" value={priceChecker?.subscriptions ?? "—"} note={priceChecker ? `${priceChecker.activeSubscriptions} active subscriptions` : "Live connection unavailable"} />
-          <Metric label="Price Checker API requests today" value={priceChecker?.usageRequestsToday ?? "—"} note={priceChecker ? `${priceChecker.creditsChargedToday} credits charged today` : "Live connection unavailable"} />
+          <Metric label="Price Checker API requests today" value={priceChecker?.usageRequestsToday ?? "—"} note={priceChecker ? "Exact count from the API usage ledger" : "Live connection unavailable"} />
           <Metric label="Hub merchants" value={hub?.summary.merchantCount ?? "—"} note={hub ? `${hub.summary.storeCount} stores registered` : "Signed Hub connection not configured"} />
           <Metric label="POS businesses" value={pos?.summary.businessCount ?? "—"} note={pos ? `${pos.summary.activeBusinessCount} active businesses` : "Signed POS connection not configured"} />
           <Metric label="POS sales today" value={pos ? `R${Number(pos.summary.salesToday).toLocaleString("en-ZA",{minimumFractionDigits:2,maximumFractionDigits:2})}` : "—"} note={pos ? `${pos.summary.transactionsToday} paid transactions` : "POS data unavailable"} />
