@@ -17,7 +17,7 @@ export default async function ActivityPage({searchParams}:{searchParams:SearchPa
   };
   return <main style={{maxWidth:1440,margin:"32px auto",padding:24,color:"#f5f8fb"}}>
     <Link href="/" style={{color:"#43d6c5"}}>← Owner dashboard</Link>
-    <header style={{margin:"24px 0"}}><p style={{color:"#43d6c5",letterSpacing:".12em",fontSize:11}}>EKHAYA HUB · CENTRAL OVERSIGHT</p><h1 style={{fontSize:30,margin:"8px 0"}}>Hub activity centre</h1><p style={{color:"#8da4bb"}}>Genuine merchant, store, product, domain, subscription and customer-enquiry events from Hub's source database.</p></header>
+    <header style={{margin:"24px 0"}}><p style={{color:"#43d6c5",letterSpacing:".12em",fontSize:11}}>EKHAYA HUB · CENTRAL OVERSIGHT</p><h1 style={{fontSize:30,margin:"8px 0"}}>Hub activity centre</h1><p style={{color:"#8da4bb"}}>Genuine merchant, store, product, domain, subscription and customer-enquiry events from Hub&apos;s source database.</p></header>
     {!data?<section className="panel"><p className="notice">Hub activity is unavailable. Confirm the activity migration has been applied to the Hub development database and the signed activity endpoint is configured.</p></section>:<>
       <section className="panel" style={{marginBottom:18}}><strong style={{color:"#43d6c5"}}>Connected</strong><span style={{color:"#8da4bb",marginLeft:12}}>Source updated {new Date(data.generatedAt).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})} · {data.totalCount} matching events</span></section>
       <section className="grid">
