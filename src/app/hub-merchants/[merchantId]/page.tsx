@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePortalOwner } from "@/lib/auth/owner";
 import { getHubMerchants } from "@/lib/dashboard";
+import HubOwnerActions from "./owner-actions";
 
 export default async function HubMerchantDetailPage({ params }: { params: Promise<{ merchantId: string }> }) {
   await requirePortalOwner();
@@ -34,6 +35,6 @@ export default async function HubMerchantDetailPage({ params }: { params: Promis
           {store.domains.length===0?<p style={{color:"#8da4bb",fontSize:13}}>No custom domains connected.</p>:store.domains.map(domain=><div key={domain.domain} style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:13,flexWrap:"wrap"}}><span>{domain.domain}</span><span style={{color:"#8da4bb"}}>DNS: {domain.verificationStatus} · SSL: {domain.sslStatus}</span></div>)}
         </div>
       </article>)}</section>}
-    <p style={{color:"#8da4bb",fontSize:12,marginTop:20}}>Owner actions such as suspension, store unpublishing, plan changes and payment interventions are not enabled in this read-only milestone.</p>
+    <HubOwnerActions merchantId={merchant.id} accountStatus={merchant.accountStatus} stores={merchant.stores.map(store => ({id:store.id,name:store.name,status:store.status,canRestore:false}))} />
   </main>;
 }
