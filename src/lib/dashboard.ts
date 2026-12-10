@@ -136,45 +136,34 @@ export type HubMerchant = {
   }>;
 };
 
-export async function getHubMerchants(): Promise<{ merchants: HubMerchant[]; totalCount: number; truncated: boolean; generatedAt: string } | null> {
+export async function getHubMerchants(filters:{page?:number;pageSize?:number;q?:string;status?:string;plan?:string;merchantId?:string}={}): Promise<{ merchants: HubMerchant[]; totalCount: number; page:number; pageSize:number; generatedAt: string } | null> {
   const endpoint = process.env.EKHAYA_HUB_MERCHANTS_URL;
   const secret = process.env.EKHAYA_HUB_INTEGRATION_SECRET;
   if (!endpoint || !secret) return null;
-
   try {
     const { createHmac, randomUUID } = await import("node:crypto");
+    const url = new URL(endpoint);
+    const params = new URLSearchParams();
+    params.set("page",String(filters.page??1));
+    params.set("pageSize",String(filters.pageSize??25));
+    if(filters.q)params.set("q",filters.q);
+    if(filters.status)params.set("status",filters.status);
+    if(filters.plan)params.set("plan",filters.plan);
+    if(filters.merchantId)params.set("merchantId",filters.merchantId);
+    url.search=params.toString();
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const nonce = randomUUID();
-    const pathname = new URL(endpoint).pathname;
-    const signature = createHmac("sha256", secret)
-      .update(`${timestamp}.${nonce}.GET.${pathname}`)
-      .digest("hex");
-
-    const response = await fetch(endpoint, {
+    const signature = createHmac("sha256", secret).update(`${timestamp}.${nonce}.GET.${url.pathname}${url.search}`).digest("hex");
+    const response = await fetch(url, {
       method: "GET",
-      headers: {
-        "x-ekhaya-timestamp": timestamp,
-        "x-ekhaya-nonce": nonce,
-        "x-ekhaya-signature": signature,
-      },
+      headers: { "x-ekhaya-timestamp": timestamp, "x-ekhaya-nonce": nonce, "x-ekhaya-signature": signature },
       cache: "no-store",
       signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) return null;
-    const payload = await response.json() as {
-      product?: string;
-      generatedAt?: string;
-      totalCount?: number;
-      truncated?: boolean;
-      merchants?: HubMerchant[];
-    };
+    const payload = await response.json() as { product?: string; generatedAt?: string; totalCount?: number; page?:number; pageSize?:number; merchants?: HubMerchant[] };
     if (payload.product !== "ekhaya-hub" || !payload.generatedAt || !Array.isArray(payload.merchants)) return null;
-    return {
-      merchants: payload.merchants,
-      totalCount: payload.totalCount ?? payload.merchants.length,
-      truncated: Boolean(payload.truncated),
-      generatedAt: payload.generatedAt,
-    };
+    return { merchants: payload.merchants, totalCount: payload.totalCount ?? 0, page:payload.page??1, pageSize:payload.pageSize??25, generatedAt: payload.generatedAt };
   } catch {
     return null;
   }
