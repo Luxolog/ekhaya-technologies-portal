@@ -17,8 +17,9 @@ This document records a read-only inspection of the connected Vercel and Supabas
 - `ekhayatech.co.za` and `www.ekhayatech.co.za` are attached to the existing `ekhaya-commerce-platform` Vercel project.
 - `pricechecker.ekhayatech.co.za` is attached to that same project.
 - `hub.ekhayatech.co.za` is attached to the Ekhaya Hub project.
-- The POS project currently has only its Vercel application domain.
-- No domain is attached to the Owner Portal project.
+- The POS project currently has only its Vercel application domains; it has no custom `pos.ekhayatech.co.za` domain. Its latest deployment is ready but is not marked as a production target.
+- Hub has a ready production-target deployment and the `hub.ekhayatech.co.za` domain, but the owner integration migrations and secret are absent.
+- No domain or deployment is attached to the Owner Portal project.
 
 Do not move or reassign domains as part of development verification.
 
@@ -81,6 +82,11 @@ Apply migrations 0004, 0005 and 0006 to the intended environment only after the 
 - The group activity feed reads only safe event metadata and aggregate API usage; it does not expose search terms, raw webhook payloads, credentials or customer payment details.
 - Hub and POS remain separate source systems.
 - Cross-product account linking must require proof of control of both accounts. Email or display-name matching is not proof.
+
+
+## Source-control reconciliation
+
+The Owner Portal feature branch remains ahead of `main` and two commits behind it. The two commits on `main` add and then remove migration `0003_owner_portal_server_audit_view.sql`. The connected live Supabase database has that migration recorded as applied, and the current server code uses its restricted service-role-only public audit view. Do not merge or rebase the feature branch blindly; preserve the applied migration history and reconcile this intentional difference first.
 
 ## Development verification
 
