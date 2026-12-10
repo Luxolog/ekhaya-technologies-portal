@@ -11,7 +11,6 @@ export type PriceCheckerSummary = {
   pastDueSubscriptions: number;
   marketplaceConnections: number;
   usageRequestsToday: number;
-  creditsChargedToday: number;
   productSearchesToday: number;
   liveRefreshesToday: number;
   cacheHitsToday: number;
@@ -37,7 +36,7 @@ export async function getPriceCheckerSummary(actorUserId: string): Promise<Price
       admin.from("subscriptions").select("id", { count: "exact", head: true }).eq("status", "active"),
       admin.from("subscriptions").select("id", { count: "exact", head: true }).eq("status", "past_due"),
       admin.from("marketplace_connections").select("id", { count: "exact", head: true }),
-      admin.from("api_usage_ledger").select("credits_charged").gte("created_at", today.toISOString()),
+      admin.from("api_usage_ledger").select("id", { count: "exact", head: true }).gte("created_at", today.toISOString()),
       admin.from("user_daily_usage").select("product_searches,live_refreshes,cache_hits").eq("usage_date", todayDate),
     ]);
 
@@ -58,8 +57,7 @@ export async function getPriceCheckerSummary(actorUserId: string): Promise<Price
       activeSubscriptions: activeSubscriptions.count ?? 0,
       pastDueSubscriptions: pastDueSubscriptions.count ?? 0,
       marketplaceConnections: connections.count ?? 0,
-      usageRequestsToday: usage.data?.length ?? 0,
-      creditsChargedToday: (usage.data ?? []).reduce((sum, row) => sum + Number(row.credits_charged ?? 0), 0),
+      usageRequestsToday: usage.count ?? 0,
       productSearchesToday: (dailyUsage.data ?? []).reduce((sum, row) => sum + Number(row.product_searches ?? 0), 0),
       liveRefreshesToday: (dailyUsage.data ?? []).reduce((sum, row) => sum + Number(row.live_refreshes ?? 0), 0),
       cacheHitsToday: (dailyUsage.data ?? []).reduce((sum, row) => sum + Number(row.cache_hits ?? 0), 0),
