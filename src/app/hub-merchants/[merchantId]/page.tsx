@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePortalOwner } from "@/lib/auth/owner";
 import { getHubMerchants } from "@/lib/dashboard";
+import HubOwnerActions from "./owner-actions";
 
 export default async function HubMerchantDetailPage({ params }: { params: Promise<Record<string, string | string[] | undefined>> }) {
   const routeParams = await params;
@@ -38,7 +39,7 @@ export default async function HubMerchantDetailPage({ params }: { params: Promis
         </table></div>}
       </article>)}</section>}
 
-    <div className="section-head"><h2>Stores and domains</h2><span>Read-only profile</span></div>
+    <div className="section-head"><h2>Stores and domains</h2><span>Owner oversight</span></div>
     {merchant.stores.length===0?<section className="panel"><p className="notice">This merchant has not created a store yet.</p></section>:
       <section style={{display:"grid",gap:14}}>{merchant.stores.map(store=><article className="panel" key={store.id}>
         <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
@@ -49,7 +50,11 @@ export default async function HubMerchantDetailPage({ params }: { params: Promis
           {store.domains.length===0?<p style={{color:"#8da4bb",fontSize:13}}>No custom domains connected.</p>:store.domains.map(domain=><div key={domain.domain} style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:13,flexWrap:"wrap"}}><span>{domain.domain}</span><span style={{color:"#8da4bb"}}>DNS: {domain.verificationStatus} · SSL: {domain.sslStatus}</span></div>)}
         </div>
       </article>)}</section>}
-    <p style={{color:"#8da4bb",fontSize:12,marginTop:20}}>Owner actions such as suspension, store unpublishing, plan changes and payment interventions remain disabled until the controlled-action milestone is implemented and reviewed.</p>
+    <HubOwnerActions
+      merchantId={merchant.id}
+      accountStatus={merchant.accountStatus}
+      stores={merchant.stores.map(store => ({id:store.id,name:store.name,status:store.status}))}
+    />
   </main>;
 }
 
