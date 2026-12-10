@@ -20,32 +20,55 @@ export async function getPriceCheckerSummary(): Promise<PriceCheckerSummary | nu
 
   try {
     const admin = createAdminClient();
-    const [profiles, subscriptions, partners, referrals, usage] = await Promise.all([
-      admin.from("profiles").select("account_status"),
-      admin.from("subscriptions").select("status,plan_code"),
-      admin.from("partner_programs").select("status"),
+    const today = new Date().toISOString().slice(0, 10);
+    const [
+      sellers, activeSellers, suspendedSellers,
+      subscriptions, activeSubscriptions, pastDueSubscriptions,
+      partners, activePartners, referrals,
+    ] = await Promise.all([
+      admin.from("profiles").select("id", { count: "exact", head: true }),
+      admin.from("profiles").select("id", { count: "exact", head: true }).eq("account_status", "active"),
+      admin.from("profiles").select("id", { count: "exact", head: true }).eq("account_status", "suspended"),
+      admin.from("subscriptions").select("id", { count: "exact", head: true }),
+      admin.from("subscriptions").select("id", { count: "exact", head: true }).eq("status", "active"),
+      admin.from("subscriptions").select("id", { count: "exact", head: true }).eq("status", "past_due"),
+      admin.from("partner_programs").select("id", { count: "exact", head: true }),
+      admin.from("partner_programs").select("id", { count: "exact", head: true }).eq("status", "active"),
       admin.from("partner_referrals").select("id", { count: "exact", head: true }),
-      admin.from("user_daily_usage").select("product_searches,live_refreshes").eq("usage_date", new Date().toISOString().slice(0, 10)),
     ]);
 
-    if (profiles.error || subscriptions.error || partners.error || referrals.error || usage.error) return null;
+    const countResults = [sellers, activeSellers, suspendedSellers, subscriptions, activeSubscriptions, pastDueSubscriptions, partners, activePartners, referrals];
+    if (countResults.some(result => result.error)) return null;
 
-    const sellerRows = profiles.data ?? [];
-    const subscriptionRows = subscriptions.data ?? [];
-    const partnerRows = partners.data ?? [];
-    const usageRows = usage.data ?? [];
+    // PostgREST caps individual responses. Sum daily usage in ordered pages so
+    // the dashboard never silently undercounts after the first 1,000 rows.
+    let searchesToday = 0;
+    let offset = 0;
+    const batchSize = 1000;
+    while (true) {
+      const usage = await admin.from("user_daily_usage")
+        .select("product_searches,live_refreshes")
+        .eq("usage_date", today)
+        .order("user_id", { ascending: true })
+        .range(offset, offset + batchSize - 1);
+      if (usage.error) return null;
+      const rows = usage.data ?? [];
+      searchesToday += rows.reduce((sum, row) => sum + Number(row.product_searches ?? 0) + Number(row.live_refreshes ?? 0), 0);
+      if (rows.length < batchSize) break;
+      offset += batchSize;
+    }
 
     return {
-      sellerAccounts: sellerRows.length,
-      activeSellerAccounts: sellerRows.filter(row => row.account_status === "active").length,
-      suspendedSellerAccounts: sellerRows.filter(row => row.account_status === "suspended").length,
-      subscriptions: subscriptionRows.length,
-      activeSubscriptions: subscriptionRows.filter(row => row.status === "active").length,
-      pastDueSubscriptions: subscriptionRows.filter(row => row.status === "past_due").length,
-      partners: partnerRows.length,
-      activePartners: partnerRows.filter(row => row.status === "active").length,
+      sellerAccounts: sellers.count ?? 0,
+      activeSellerAccounts: activeSellers.count ?? 0,
+      suspendedSellerAccounts: suspendedSellers.count ?? 0,
+      subscriptions: subscriptions.count ?? 0,
+      activeSubscriptions: activeSubscriptions.count ?? 0,
+      pastDueSubscriptions: pastDueSubscriptions.count ?? 0,
+      partners: partners.count ?? 0,
+      activePartners: activePartners.count ?? 0,
       referrals: referrals.count ?? 0,
-      searchesToday: usageRows.reduce((sum, row) => sum + row.product_searches + row.live_refreshes, 0),
+      searchesToday,
     };
   } catch {
     return null;
