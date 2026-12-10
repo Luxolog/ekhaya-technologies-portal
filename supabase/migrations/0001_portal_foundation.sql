@@ -1,10 +1,14 @@
--- Dedicated Ekhaya Technologies owner portal database only.
--- Apply only to a newly provisioned portal Supabase project.
--- Never apply to Ekhaya Hub or Price Checker databases.
+-- Owner Portal foundation for the existing ekhaya-commerce-platform Supabase project.
+-- Apply only to project itxxnhcjjiynrmivexcb after testing.
+-- This migration creates an isolated schema and does not alter Price Checker tables.
 
 create extension if not exists pgcrypto;
+create schema if not exists owner_portal;
 
-create table if not exists public.portal_profiles (
+revoke all on schema owner_portal from public, anon, authenticated;
+grant usage on schema owner_portal to authenticated, service_role;
+
+create table if not exists owner_portal.portal_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   role text not null default 'pending' check (role in ('owner', 'support', 'pending')),
   status text not null default 'pending' check (status in ('active', 'disabled', 'pending')),
@@ -13,7 +17,7 @@ create table if not exists public.portal_profiles (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists public.portal_audit_events (
+create table if not exists owner_portal.portal_audit_events (
   id uuid primary key default gen_random_uuid(),
   actor_user_id uuid references auth.users(id) on delete set null,
   action text not null,
@@ -25,7 +29,7 @@ create table if not exists public.portal_audit_events (
   created_at timestamptz not null default now()
 );
 
-create table if not exists public.portal_integrations (
+create table if not exists owner_portal.portal_integrations (
   id uuid primary key default gen_random_uuid(),
   product_key text not null unique check (product_key in ('ekhaya_hub', 'price_checker')),
   display_name text not null,
@@ -37,7 +41,7 @@ create table if not exists public.portal_integrations (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists public.portal_account_links (
+create table if not exists owner_portal.portal_account_links (
   id uuid primary key default gen_random_uuid(),
   portal_user_id uuid not null references auth.users(id) on delete cascade,
   product_key text not null check (product_key in ('ekhaya_hub', 'price_checker')),
@@ -50,17 +54,24 @@ create table if not exists public.portal_account_links (
   unique (product_key, external_subject_ref)
 );
 
-alter table public.portal_profiles enable row level security;
-alter table public.portal_audit_events enable row level security;
-alter table public.portal_integrations enable row level security;
-alter table public.portal_account_links enable row level security;
+alter table owner_portal.portal_profiles enable row level security;
+alter table owner_portal.portal_audit_events enable row level security;
+alter table owner_portal.portal_integrations enable row level security;
+alter table owner_portal.portal_account_links enable row level security;
 
--- A user can read their own portal profile. Profile role/status writes are service/admin controlled.
+-- Browser users can read only their own portal role record.
+-- No browser writes are granted; owner provisioning is an administrative operation.
+revoke all on all tables in schema owner_portal from public, anon, authenticated;
+grant select on owner_portal.portal_profiles to authenticated;
+
 create policy "read own portal profile"
-on public.portal_profiles for select
+on owner_portal.portal_profiles for select
 to authenticated
-using (user_id = auth.uid());
+using (user_id = (select auth.uid()));
 
--- No browser policies for audit events, integration records or account-link records.
--- Server routes must authorize the portal owner and write audit events using a
--- portal-only server credential. Never expose that credential to the browser.
+-- Audit, integrations and account-link records have no browser policies or grants.
+-- Server-only operations use the project service role after requirePortalOwner().
+grant all on all tables in schema owner_portal to service_role;
+
+alter default privileges in schema owner_portal
+  revoke all on tables from public, anon, authenticated;
