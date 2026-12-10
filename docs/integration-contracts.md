@@ -79,6 +79,6 @@ The portal's own records remain isolated in the `owner_portal` schema of this pr
 
 - Product systems remain the source of truth for their users, merchants, businesses, transactions, subscriptions and payments.
 - The portal is read-only against Hub and POS. It does not merge independent transaction or payment ledgers.
-- Account linking requires proof of control of both accounts; matching email addresses alone is insufficient. The owner directory displays only active links with a recorded proof-verification timestamp. POS account-link support requires portal migration `0005_allow_pos_account_links.sql` after migration 0004.
+- Account linking requires proof of control of both accounts; matching email addresses alone is insufficient. The owner directory displays only active links with a recorded proof-verification timestamp. POS account-link support requires portal migration `0005_allow_pos_account_links.sql` after migration 0004. The directory reads only the restricted service-role view from migration `0006_verified_account_links_service_view.sql`; the private `owner_portal` schema is not exposed to browser roles.
 - Production-connected status requires configured production URLs and secrets, verified applied migrations in the target databases, and end-to-end requests against real source data.
 - CI success proves only the checks executed by that workflow. It does not establish production connectivity, production migration state, or deployment readiness.
