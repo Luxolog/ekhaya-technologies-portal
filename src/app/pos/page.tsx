@@ -13,7 +13,7 @@ export default async function PosOverviewPage() {
     <Link href="/" style={{color:"#43d6c5"}}>← Owner dashboard</Link>
     <header style={{margin:"24px 0"}}><p style={{color:"#43d6c5",letterSpacing:".12em",fontSize:11}}>EKHAYA POS</p><h1 style={{fontSize:30,margin:"8px 0"}}>POS platform overview</h1><p style={{color:"#8da4bb"}}>Read-only oversight of businesses, recorded merchant sales, products, stock and subscriptions.</p></header>
     {!data?<section className="panel"><p className="notice">POS is not connected or its owner summary is unavailable. Configure the signed POS integration on the server and apply its replay-protection migration before testing.</p></section>:<>
-      <section className="panel" style={{marginBottom:18}}><strong style={{color:"#43d6c5"}}>Connected</strong><span style={{color:"#8da4bb",marginLeft:12}}>Source updated {new Date(data.generatedAt).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})}</span></section>
+      <section className="panel" style={{marginBottom:18,display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><span><strong style={{color:"#43d6c5"}}>Connected</strong><span style={{color:"#8da4bb",marginLeft:12}}>Source updated {new Date(data.generatedAt).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})}</span></span><Link href="/pos/businesses" style={{color:"#43d6c5"}}>Open business directory →</Link></section>
       <div className="section-head"><h2>Businesses and subscriptions</h2></div>
       <section className="grid">
         <Metric label="Registered businesses" value={data.summary.businessCount}/>
