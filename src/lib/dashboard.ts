@@ -184,6 +184,7 @@ export type PosSummary = {
     allTimeSales: number | string;
     activeSubscriptions: number;
     pastDueSubscriptions: number;
+    gracePeriodBusinesses: number;
     freeAllowanceBusinesses: number;
     freePaidRecordsUsed: number;
     draftTransactions: number;
@@ -192,6 +193,8 @@ export type PosSummary = {
     transactionsToday: number;
     salesThisMonth: number | string;
     transactionsThisMonth: number;
+    paymentMethodDistribution: Array<Record<string, number | string>>;
+    salesTrend: Array<Record<string, number | string>>;
   };
 };
 
