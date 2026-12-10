@@ -15,7 +15,8 @@ The portal schema is a logical security boundary, not a new Supabase project. Pr
 Browser -> Portal server -> existing Supabase Auth
                          -> owner_portal schema
                          -> Price Checker read-only summaries (server-side)
-                         -> Hub owner-summary API (server-to-server)
+                         -> Hub summary, merchant, store and activity APIs (signed server-to-server)
+                         -> POS read-only summary and business APIs (signed server-to-server)
 
 The browser never receives product API secrets or service-role credentials. Hub is accessed only through a narrowly scoped server-to-server API. Price Checker summaries may be queried server-side from the same Supabase project after portal-owner authorization.
 
