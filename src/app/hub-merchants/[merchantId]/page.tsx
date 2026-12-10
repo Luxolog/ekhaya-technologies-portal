@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { requirePortalOwner } from "@/lib/auth/owner";
 import { getHubMerchants } from "@/lib/dashboard";
 
-export default async function HubMerchantDetailPage({ params }: { params: Promise<{ merchantId: string }> }) {
+export default async function HubMerchantDetailPage({ params }: { params: Promise<Record<string, string | string[] | undefined>> }) {
   await requirePortalOwner();
-  const { merchantId } = await params;
+  const routeParams = await params;
+  const merchantId = typeof routeParams.merchantId === "string" ? routeParams.merchantId : "";
   const data = await getHubMerchants();
   const merchant = data?.merchants.find(item => item.id === merchantId);
   if (!merchant) notFound();
