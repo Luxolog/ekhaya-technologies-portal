@@ -37,7 +37,7 @@ export default async function DashboardPage() {
         <div className="nav-label">Group administration</div>
         <a className="nav-item" href="#customers">Customers & accounts</a>
         <a className="nav-item" href="#subscriptions">Subscriptions & revenue</a>
-        <a className="nav-item" href="#activity">Activity & audit</a>
+        <a className="nav-item" href="/activity">Hub activity centre</a>
         <a className="nav-item" href="#security">Security & access</a>
         <div className="sidebar-foot">One master portal. Every Ekhaya product. Independent product data with central oversight.</div>
       </aside>
