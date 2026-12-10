@@ -1,13 +1,15 @@
 import { requirePortalOwner } from "@/lib/auth/owner";
+import { getPriceCheckerSummary } from "@/lib/dashboard";
 import LogoutButton from "./logout-button";
 
 const products = [
   { key:"hub", title:"Ekhaya Hub", description:"Multi-tenant commerce platform for merchants to build, publish and manage their own online stores.", status:"Awaiting secure Hub summary API", detail:"Merchant, store and subscription oversight" },
-  { key:"price-checker", title:"Ekhaya Price Checker", description:"Marketplace intelligence for sellers, including product price comparisons, search usage and credit management.", status:"Portal data connection pending", detail:"Seller, subscriber and usage oversight" },
+  { key:"price-checker", title:"Ekhaya Price Checker", description:"Marketplace intelligence for sellers, including product price comparisons, search usage and credit management.", status:"Connected to shared Supabase project", detail:"Seller, subscriber and usage oversight" },
 ];
 
 export default async function DashboardPage() {
   const { user } = await requirePortalOwner();
+  const priceChecker = await getPriceCheckerSummary(user.id);
 
   return (
     <div className="shell">
@@ -34,7 +36,15 @@ export default async function DashboardPage() {
           <LogoutButton/>
         </header>
 
-        <div className="section-head"><h2>Platform overview</h2><span>Live metrics will display after integrations are verified</span></div>
+        <div className="section-head"><h2>Price Checker overview</h2><span>{priceChecker ? "Live data · existing Price Checker database" : "Waiting for server credentials or data access"}</span></div>
+        {priceChecker ? <section className="grid" aria-label="Price Checker metrics">
+          <article className="panel"><div className="metric-label">Seller accounts</div><div className="metric-value">{priceChecker.sellerAccounts}</div><div className="metric-note">{priceChecker.activeSellerAccounts} active · {priceChecker.suspendedSellerAccounts} suspended</div></article>
+          <article className="panel"><div className="metric-label">Subscriptions</div><div className="metric-value">{priceChecker.subscriptions}</div><div className="metric-note">{priceChecker.activeSubscriptions} active · {priceChecker.pastDueSubscriptions} past due</div></article>
+          <article className="panel"><div className="metric-label">Partners</div><div className="metric-value">{priceChecker.partners}</div><div className="metric-note">{priceChecker.activePartners} active</div></article>
+          <article className="panel"><div className="metric-label">Referrals</div><div className="metric-value">{priceChecker.referrals}</div><div className="metric-note">{priceChecker.searchesToday} searches and refreshes today</div></article>
+        </section> : <section className="panel"><p className="notice">Price Checker summary is not available yet. The portal will not display placeholder counts as live data.</p></section>}
+
+        <div className="section-head"><h2>Connected platforms</h2><span>Independent products · central oversight</span></div>
         <section className="products">
           {products.map(product => <article className="panel product-card" id={product.key} key={product.key}>
             <div><div className="product-top"><div className="product-symbol">{product.key==="hub"?"H":"P"}</div><span className="status">{product.status}</span></div><h3>{product.title}</h3><p>{product.description}</p></div>
@@ -44,7 +54,7 @@ export default async function DashboardPage() {
 
         <div className="section-head"><h2>Management centre</h2><span>Separate product workspaces</span></div>
         <section className="activity">
-          <article className="panel" id="sellers"><h3>Price Checker sellers</h3><p className="notice">Seller accounts and subscriptions remain in Price Checker. They will not be combined with Hub merchants or Partners.</p></article>
+          <article className="panel" id="sellers"><h3>Price Checker sellers</h3><p className="notice">Seller accounts and subscriptions remain in Price Checker. They are not combined with Hub merchants or Partners.</p></article>
           <article className="panel" id="partners"><h3>Partners</h3><p className="notice">Partner programmes, referrals and commission records remain separate from seller accounts and Hub merchant subscriptions.</p></article>
           <article className="panel" id="accounts"><h3>Accounts</h3><p className="notice">Secure product account linking will require proof of control of both accounts. Matching email addresses alone will not link accounts.</p></article>
           <article className="panel" id="billing"><h3>Platform billing</h3><p className="notice">Reserved for Ekhaya Technologies subscription revenue. Merchant sales and Price Checker customer payments remain in their respective products.</p></article>
