@@ -9,7 +9,7 @@ const products = [
 
 export default async function DashboardPage() {
   const { user } = await requirePortalOwner("overview");
-  const [priceChecker, hub] = await Promise.all([getPriceCheckerSummary(user.id), getHubSummary()]);
+  const [priceChecker, hub] = await Promise.all([getPriceCheckerSummary(), getHubSummary()]);
 
   return (
     <div className="shell">
