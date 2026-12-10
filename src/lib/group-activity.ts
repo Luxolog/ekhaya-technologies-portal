@@ -85,7 +85,7 @@ export async function getGroupActivity() {
           .gte("created_at", since)
           .order("created_at", { ascending: false })
           .limit(50),
-        admin.schema("owner_portal").from("portal_audit_events")
+        admin.from("portal_audit_events")
           .select("id,action,target_type,target_ref,outcome,created_at", { count: "exact" })
           .gte("created_at", since)
           .order("created_at", { ascending: false })
