@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requirePortalOwner } from "@/lib/auth/owner";
 import { getHubSummary, getPriceCheckerSummary, getPosSummary } from "@/lib/dashboard";
 import LogoutButton from "./logout-button";
@@ -29,25 +30,25 @@ export default async function DashboardPage() {
           <div><div className="brand-name">EKHAYA TECHNOLOGIES</div><div className="brand-sub">MASTER CONTROL CENTRE</div></div>
         </div>
         <div className="nav-label">Master workspace</div>
-        <a className="nav-item active" href="/">Overview</a>
-        <a className="nav-item" href="#platforms">All platforms</a>
-        <a className="nav-item" href="/hub">Hub overview</a>
-        <a className="nav-item" href="/hub-merchants">Hub merchants</a>
-        <a className="nav-item" href="/hub/stores">Hub stores</a>
-        <a className="nav-item" href="/hub/subscriptions">Hub subscriptions</a>
-        <a className="nav-item" href="/price-checker">Price Checker overview</a>
-        <a className="nav-item" href="/sellers">Price Checker sellers</a>
-        <a className="nav-item" href="/price-checker/usage">Price Checker usage</a>
-        <a className="nav-item" href="/pos">POS overview</a>
-        <a className="nav-item" href="/pos/businesses">POS businesses</a>
-        <a className="nav-item" href="/pos/sales">POS sales</a>
-        <a className="nav-item" href="/pos/subscriptions">POS subscriptions</a>
-        <a className="nav-item" href="/partners">Partners & referrals</a>
+        <Link className="nav-item active" href="/">Overview</Link>
+        <Link className="nav-item" href="#platforms">All platforms</Link>
+        <Link className="nav-item" href="/hub">Hub overview</Link>
+        <Link className="nav-item" href="/hub-merchants">Hub merchants</Link>
+        <Link className="nav-item" href="/hub/stores">Hub stores</Link>
+        <Link className="nav-item" href="/hub/subscriptions">Hub subscriptions</Link>
+        <Link className="nav-item" href="/price-checker">Price Checker overview</Link>
+        <Link className="nav-item" href="/sellers">Price Checker sellers</Link>
+        <Link className="nav-item" href="/price-checker/usage">Price Checker usage</Link>
+        <Link className="nav-item" href="/pos">POS overview</Link>
+        <Link className="nav-item" href="/pos/businesses">POS businesses</Link>
+        <Link className="nav-item" href="/pos/sales">POS sales</Link>
+        <Link className="nav-item" href="/pos/subscriptions">POS subscriptions</Link>
+        <Link className="nav-item" href="/partners">Partners & referrals</Link>
         <div className="nav-label">Group administration</div>
-        <a className="nav-item" href="#customers">Customers & accounts</a>
-        <a className="nav-item" href="#subscriptions">Subscriptions & revenue</a>
-        <a className="nav-item" href="/activity">Hub activity centre</a>
-        <a className="nav-item" href="#security">Security & access</a>
+        <Link className="nav-item" href="#customers">Customers & accounts</Link>
+        <Link className="nav-item" href="#subscriptions">Subscriptions & revenue</Link>
+        <Link className="nav-item" href="/activity">Hub activity centre</Link>
+        <Link className="nav-item" href="#security">Security & access</Link>
         <div className="sidebar-foot">One master portal. Every Ekhaya product. Independent product data with central oversight.</div>
       </aside>
 
@@ -81,7 +82,7 @@ export default async function DashboardPage() {
             return <article className="panel platform-card" key={platform.key}>
               <div className="platform-heading"><span className="platform-icon">{platform.name.split(" ").map(word => word[0]).slice(0, 2).join("")}</span><span className={connected ? "status status-live" : "status"}>{connected ? "Connected · data available" : "Integration required"}</span></div>
               <div><div className="platform-area">{platform.area}</div><h3>{platform.name}</h3><p>{platform.description}</p></div>
-              <div className="product-foot">{platform.href ? <a href={platform.href}>Open administration →</a> : <span>Master module reserved</span>}<span>{connected ? "Live summary" : "Not reporting"}</span></div>
+              <div className="product-foot">{platform.href ? <Link href={platform.href}>Open administration →</Link> : <span>Master module reserved</span>}<span>{connected ? "Live summary" : "Not reporting"}</span></div>
             </article>;
           })}
         </section>
