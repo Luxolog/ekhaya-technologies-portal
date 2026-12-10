@@ -4,18 +4,36 @@
 
 The Ekhaya Technologies Owner Portal is a control-plane application. It is not a replacement storefront, merchant console, or seller workspace.
 
-Products remain independently deployable:
-- Ekhaya Hub: its own application, Supabase project, authentication and merchant billing.
-- Ekhaya Price Checker: its own application, Supabase project, authentication, search credits and subscriptions.
-- Owner Portal: its own application, authentication, database and platform administration boundary.
+- Ekhaya Hub remains an independent product with its own application and Supabase project.
+- Ekhaya Price Checker remains an independent product in the existing `ekhaya-commerce-platform` Supabase project.
+- The Owner Portal is a separate application and Vercel project. It reuses the Price Checker project's Supabase Auth service and adds portal-owned tables in the isolated `owner_portal` schema.
+
+The portal schema is a logical security boundary, not a new Supabase project. Price Checker tables and policies remain unchanged.
 
 ## Data flow
 
-Browser -> Portal server -> Portal database
-                         -> Hub summary API (server-to-server)
-                         -> Price Checker summary API (server-to-server)
+Browser -> Portal server -> existing Supabase Auth
+                         -> owner_portal schema
+                         -> Price Checker read-only summaries (server-side)
+                         -> Hub owner-summary API (server-to-server)
 
-The browser never receives product API secrets. Product summaries should be fetched server-side and normalized into portal-owned read models only where necessary. Avoid copying personal or transactional records.
+The browser never receives product API secrets or service-role credentials. Hub is accessed only through a narrowly scoped server-to-server API. Price Checker summaries may be queried server-side from the same Supabase project after portal-owner authorization.
+
+## Identity and authorization
+
+- Authenticate through the existing Supabase Auth project.
+- Authorize portal access only through `owner_portal.portal_profiles`.
+- Never infer portal ownership from Price Checker `public.profiles`, `partner_owner_access`, partner roles, seller roles, email equality or user-editable metadata.
+- Public self-registration is disabled. The initial owner profile is provisioned through a controlled server/database-admin process.
+- Every privileged route must call the server-side owner guard.
+
+## Data separation
+
+- Hub merchants, stores, products, subscriptions and merchant payments remain in the Hub project.
+- Price Checker sellers, subscriptions, usage and credits remain in existing Price Checker tables.
+- Partners and referrals remain in the existing partner tables.
+- Portal roles, portal audit events, integration health and account-link metadata live in `owner_portal`.
+- Never merge these entities or their payment/subscription records.
 
 ## Read-only first release
 
@@ -35,10 +53,6 @@ Not allowed in first release:
 ## Account linking
 
 A link must be initiated while authenticated in each product and completed with short-lived, single-use proof. Email matching is not sufficient. Store only opaque subject identifiers, product name, link status, timestamps and consent/audit metadata. Provide unlink and recovery paths.
-
-## Authorization
-
-Use deny-by-default server-side access checks. Start with a single owner role and keep future support roles least-privileged. Never rely on hiding UI elements as access control.
 
 ## Audit trail
 
