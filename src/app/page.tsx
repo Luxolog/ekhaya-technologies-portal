@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { requirePortalOwner } from "@/lib/auth/owner";
 import { getHubSummary, getPriceCheckerSummary } from "@/lib/dashboard";
 import LogoutButton from "./logout-button";
 
 const products = [
-  { key:"hub", title:"Ekhaya Hub", description:"Multi-tenant commerce platform for merchants to build, publish and manage their own online stores.", status:hub ? "Connected · live summary" : "Awaiting signed Hub API credentials", detail:"Merchant, store and subscription oversight" },
+  { key:"hub", title:"Ekhaya Hub", description:"Multi-tenant commerce platform for merchants to build, publish and manage their own online stores.", status:"Integration status shown below", detail:"Merchant, store and subscription oversight" },
   { key:"price-checker", title:"Ekhaya Price Checker", description:"Marketplace intelligence for sellers, including product price comparisons, search usage and credit management.", status:"Connected to shared Supabase project", detail:"Seller, subscriber and usage oversight" },
 ];
 
@@ -20,11 +21,11 @@ export default async function DashboardPage() {
         </div>
         <div className="nav-label">Workspace</div>
         <a className="nav-item active" href="#">Overview</a>
-        <a className="nav-item" href="/hub-merchants">Hub merchants</a>
-        <a className="nav-item" href="/sellers">Price Checker</a>
+        <Link className="nav-item" href="/hub-merchants">Hub merchants</Link>
+        <Link className="nav-item" href="/sellers">Price Checker</Link>
         <div className="nav-label">Management</div>
-        <a className="nav-item" href="/sellers">Sellers</a>
-        <a className="nav-item" href="/partners">Partners</a>
+        <Link className="nav-item" href="/sellers">Sellers</Link>
+        <Link className="nav-item" href="/partners">Partners</Link>
         <a className="nav-item" href="#accounts">Accounts</a>
         <a className="nav-item" href="#billing">Platform billing</a>
         <a className="nav-item" href="#administration">Administration</a>
@@ -55,15 +56,15 @@ export default async function DashboardPage() {
         <div className="section-head"><h2>Connected platforms</h2><span>Independent products · central oversight</span></div>
         <section className="products">
           {products.map(product => <article className="panel product-card" id={product.key} key={product.key}>
-            <div><div className="product-top"><div className="product-symbol">{product.key==="hub"?"H":"P"}</div><span className="status">{product.status}</span></div><h3>{product.title}</h3><p>{product.description}</p></div>
+            <div><div className="product-top"><div className="product-symbol">{product.key==="hub"?"H":"P"}</div><span className="status">{product.key==="hub" ? (hub ? "Connected · live summary" : "Awaiting signed Hub API credentials") : product.status}</span></div><h3>{product.title}</h3><p>{product.description}</p></div>
             <div className="product-foot"><span>{product.detail}</span><span>↗</span></div>
           </article>)}
         </section>
 
         <div className="section-head"><h2>Management centre</h2><span>Separate product workspaces</span></div>
         <section className="activity">
-          <article className="panel" id="sellers"><h3>Price Checker sellers</h3><p className="notice">Seller accounts and subscriptions remain in Price Checker. They are not combined with Hub merchants or Partners.</p><a href="/sellers" style={{color:"#43d6c5"}}>Open seller management →</a></article>
-          <article className="panel" id="partners"><h3>Partners</h3><p className="notice">Partner programmes, referrals and commission records remain separate from seller accounts and Hub merchant subscriptions.</p><a href="/partners" style={{color:"#43d6c5"}}>Open partner management →</a></article>
+          <article className="panel" id="sellers"><h3>Price Checker sellers</h3><p className="notice">Seller accounts and subscriptions remain in Price Checker. They are not combined with Hub merchants or Partners.</p><Link href="/sellers" style={{color:"#43d6c5"}}>Open seller management →</Link></article>
+          <article className="panel" id="partners"><h3>Partners</h3><p className="notice">Partner programmes, referrals and commission records remain separate from seller accounts and Hub merchant subscriptions.</p><Link href="/partners" style={{color:"#43d6c5"}}>Open partner management →</Link></article>
           <article className="panel" id="accounts"><h3>Accounts</h3><p className="notice">Secure product account linking will require proof of control of both accounts. Matching email addresses alone will not link accounts.</p></article>
           <article className="panel" id="billing"><h3>Platform billing</h3><p className="notice">Reserved for Ekhaya Technologies subscription revenue. Merchant sales and Price Checker customer payments remain in their respective products.</p></article>
           <article className="panel" id="administration"><h3>Administration & security</h3><p className="notice">Owner authorization is checked server-side against the isolated owner_portal schema. Sensitive actions will require confirmation, a reason and an audit record.</p></article>
