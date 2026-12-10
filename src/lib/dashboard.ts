@@ -120,3 +120,70 @@ export async function getHubSummary(): Promise<HubSummary | null> {
     return null;
   }
 }
+
+
+export type HubMerchant = {
+  id: string;
+  name: string;
+  email: string | null;
+  emailVerified: boolean;
+  registeredAt: string;
+  accountStatus: string;
+  lastActivityAt: string | null;
+  plan: string;
+  subscriptionStatus: string;
+  subscriptionPeriodEnd: string | null;
+  stores: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    status: string;
+    createdAt: string;
+    productCount: number;
+    domains: Array<{domain:string;verificationStatus:string;sslStatus:string}>;
+  }>;
+};
+
+export async function getHubMerchants(): Promise<{ merchants: HubMerchant[]; totalCount: number; truncated: boolean; generatedAt: string } | null> {
+  const endpoint = process.env.EKHAYA_HUB_MERCHANTS_URL;
+  const secret = process.env.EKHAYA_HUB_INTEGRATION_SECRET;
+  if (!endpoint || !secret) return null;
+
+  try {
+    const { createHmac, randomUUID } = await import("node:crypto");
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+    const nonce = randomUUID();
+    const pathname = new URL(endpoint).pathname;
+    const signature = createHmac("sha256", secret)
+      .update(`${timestamp}.${nonce}.GET.${pathname}`)
+      .digest("hex");
+
+    const response = await fetch(endpoint, {
+      method: "GET",
+      headers: {
+        "x-ekhaya-timestamp": timestamp,
+        "x-ekhaya-nonce": nonce,
+        "x-ekhaya-signature": signature,
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return null;
+    const payload = await response.json() as {
+      product?: string;
+      generatedAt?: string;
+      totalCount?: number;
+      truncated?: boolean;
+      merchants?: HubMerchant[];
+    };
+    if (payload.product !== "ekhaya-hub" || !payload.generatedAt || !Array.isArray(payload.merchants)) return null;
+    return {
+      merchants: payload.merchants,
+      totalCount: payload.totalCount ?? payload.merchants.length,
+      truncated: Boolean(payload.truncated),
+      generatedAt: payload.generatedAt,
+    };
+  } catch {
+    return null;
+  }
+}
