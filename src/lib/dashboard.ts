@@ -35,13 +35,6 @@ export async function getPriceCheckerSummary(actorUserId: string): Promise<Price
     const partnerRows = partners.data ?? [];
     const usageRows = usage.data ?? [];
 
-    await admin.from("portal_audit_events").insert({
-      actor_user_id: actorUserId,
-      action: "dashboard.viewed",
-      target_type: "owner_portal",
-      outcome: "success",
-    });
-
     return {
       sellerAccounts: sellerRows.length,
       activeSellerAccounts: sellerRows.filter(row => row.account_status === "active").length,
