@@ -58,3 +58,65 @@ export async function getPriceCheckerSummary(actorUserId: string): Promise<Price
     return null;
   }
 }
+
+
+export type HubSummary = {
+  generatedAt: string;
+  health: "healthy" | "degraded";
+  summary: {
+    merchantCount: number;
+    registrationsToday: number;
+    storeCount: number;
+    publishedStoreCount: number;
+    draftStoreCount: number;
+    suspendedStoreCount: number;
+    subscriptionCounts: {
+      active: number;
+      trialing: number;
+      pending: number;
+      pastDue: number;
+      expired: number;
+      cancelled: number;
+    };
+    planDistribution: Record<string, number>;
+    productCount: number;
+    customerEnquiryCount: number;
+  };
+};
+
+export async function getHubSummary(): Promise<HubSummary | null> {
+  const endpoint = process.env.EKHAYA_HUB_SUMMARY_URL;
+  const secret = process.env.EKHAYA_HUB_INTEGRATION_SECRET;
+  if (!endpoint || !secret) return null;
+
+  try {
+    const { createHmac, randomUUID } = await import("node:crypto");
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+    const nonce = randomUUID();
+    const pathname = new URL(endpoint).pathname;
+    const signature = createHmac("sha256", secret)
+      .update(`${timestamp}.${nonce}.GET.${pathname}`)
+      .digest("hex");
+
+    const response = await fetch(endpoint, {
+      method: "GET",
+      headers: {
+        "x-ekhaya-timestamp": timestamp,
+        "x-ekhaya-nonce": nonce,
+        "x-ekhaya-signature": signature,
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return null;
+    const payload = await response.json() as { product?: string; generatedAt?: string; health?: string; summary?: HubSummary["summary"] };
+    if (payload.product !== "ekhaya-hub" || !payload.generatedAt || !payload.summary) return null;
+    return {
+      generatedAt: payload.generatedAt,
+      health: payload.health === "healthy" ? "healthy" : "degraded",
+      summary: payload.summary,
+    };
+  } catch {
+    return null;
+  }
+}
