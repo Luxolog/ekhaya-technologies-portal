@@ -35,7 +35,7 @@ export async function getPriceCheckerSummary(actorUserId: string): Promise<Price
     const partnerRows = partners.data ?? [];
     const usageRows = usage.data ?? [];
 
-    await admin.schema("owner_portal").from("portal_audit_events").insert({
+    await admin.from("portal_audit_events").insert({
       actor_user_id: actorUserId,
       action: "dashboard.viewed",
       target_type: "owner_portal",
