@@ -9,50 +9,42 @@ export type PriceCheckerSummary = {
   subscriptions: number;
   activeSubscriptions: number;
   pastDueSubscriptions: number;
-  partners: number;
-  activePartners: number;
-  referrals: number;
-  searchesToday: number;
+  marketplaceConnections: number;
+  usageRequestsToday: number;
 };
 
 export async function getPriceCheckerSummary(actorUserId: string): Promise<PriceCheckerSummary | null> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
-
   try {
     const admin = createAdminClient();
-    const [profiles, subscriptions, partners, referrals, usage] = await Promise.all([
-      admin.from("profiles").select("account_status"),
-      admin.from("subscriptions").select("status,plan_code"),
-      admin.from("partner_programs").select("status"),
-      admin.from("partner_referrals").select("id", { count: "exact", head: true }),
-      admin.from("user_daily_usage").select("product_searches,live_refreshes").eq("usage_date", new Date().toISOString().slice(0, 10)),
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    const [allProfiles, activeProfiles, suspendedProfiles, allSubscriptions, activeSubscriptions, pastDueSubscriptions, connections, usage] = await Promise.all([
+      admin.from("profiles").select("id", { count: "exact", head: true }),
+      admin.from("profiles").select("id", { count: "exact", head: true }).eq("account_status", "active"),
+      admin.from("profiles").select("id", { count: "exact", head: true }).eq("account_status", "suspended"),
+      admin.from("subscriptions").select("id", { count: "exact", head: true }),
+      admin.from("subscriptions").select("id", { count: "exact", head: true }).eq("status", "active"),
+      admin.from("subscriptions").select("id", { count: "exact", head: true }).eq("status", "past_due"),
+      admin.from("marketplace_connections").select("id", { count: "exact", head: true }),
+      admin.from("api_usage_ledger").select("id", { count: "exact", head: true }).gte("created_at", today.toISOString()),
     ]);
-
-    if (profiles.error || subscriptions.error || partners.error || referrals.error || usage.error) return null;
-
-    const sellerRows = profiles.data ?? [];
-    const subscriptionRows = subscriptions.data ?? [];
-    const partnerRows = partners.data ?? [];
-    const usageRows = usage.data ?? [];
-
+    if ([allProfiles, activeProfiles, suspendedProfiles, allSubscriptions, activeSubscriptions, pastDueSubscriptions, connections, usage].some(result => result.error)) return null;
     await admin.from("portal_audit_events").insert({
       actor_user_id: actorUserId,
       action: "dashboard.viewed",
       target_type: "owner_portal",
       outcome: "success",
     });
-
     return {
-      sellerAccounts: sellerRows.length,
-      activeSellerAccounts: sellerRows.filter(row => row.account_status === "active").length,
-      suspendedSellerAccounts: sellerRows.filter(row => row.account_status === "suspended").length,
-      subscriptions: subscriptionRows.length,
-      activeSubscriptions: subscriptionRows.filter(row => row.status === "active").length,
-      pastDueSubscriptions: subscriptionRows.filter(row => row.status === "past_due").length,
-      partners: partnerRows.length,
-      activePartners: partnerRows.filter(row => row.status === "active").length,
-      referrals: referrals.count ?? 0,
-      searchesToday: usageRows.reduce((sum, row) => sum + row.product_searches + row.live_refreshes, 0),
+      sellerAccounts: allProfiles.count ?? 0,
+      activeSellerAccounts: activeProfiles.count ?? 0,
+      suspendedSellerAccounts: suspendedProfiles.count ?? 0,
+      subscriptions: allSubscriptions.count ?? 0,
+      activeSubscriptions: activeSubscriptions.count ?? 0,
+      pastDueSubscriptions: pastDueSubscriptions.count ?? 0,
+      marketplaceConnections: connections.count ?? 0,
+      usageRequestsToday: usage.count ?? 0,
     };
   } catch {
     return null;
@@ -183,6 +175,57 @@ export async function getHubMerchants(): Promise<{ merchants: HubMerchant[]; tot
       truncated: Boolean(payload.truncated),
       generatedAt: payload.generatedAt,
     };
+  } catch {
+    return null;
+  }
+}
+
+
+export type PosSummary = {
+  generatedAt: string;
+  health: "healthy" | "degraded";
+  summary: {
+    businessCount: number;
+    activeBusinessCount: number;
+    suspendedBusinessCount: number;
+    productCount: number;
+    lowStockProductCount: number;
+    outOfStockProductCount: number;
+    paidTransactionCount: number;
+    allTimeSales: number | string;
+    activeSubscriptions: number;
+    pastDueSubscriptions: number;
+    freeAllowanceBusinesses: number;
+    freePaidRecordsUsed: number;
+    draftTransactions: number;
+    voidTransactions: number;
+    salesToday: number | string;
+    transactionsToday: number;
+    salesThisMonth: number | string;
+    transactionsThisMonth: number;
+  };
+};
+
+export async function getPosSummary(): Promise<PosSummary | null> {
+  const endpoint = process.env.EKHAYA_POS_SUMMARY_URL;
+  const secret = process.env.EKHAYA_POS_INTEGRATION_SECRET;
+  if (!endpoint || !secret) return null;
+  try {
+    const { createHmac, randomUUID } = await import("node:crypto");
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+    const nonce = randomUUID();
+    const pathname = new URL(endpoint).pathname;
+    const signature = createHmac("sha256", secret).update(`${timestamp}.${nonce}.GET.${pathname}`).digest("hex");
+    const response = await fetch(endpoint, {
+      method: "GET",
+      headers: { "x-ekhaya-timestamp": timestamp, "x-ekhaya-nonce": nonce, "x-ekhaya-signature": signature },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return null;
+    const payload = await response.json() as { product?: string; generatedAt?: string; health?: string; summary?: PosSummary["summary"] };
+    if (payload.product !== "ekhaya-pos" || !payload.generatedAt || !payload.summary) return null;
+    return { generatedAt: payload.generatedAt, health: payload.health === "healthy" ? "healthy" : "degraded", summary: payload.summary };
   } catch {
     return null;
   }
