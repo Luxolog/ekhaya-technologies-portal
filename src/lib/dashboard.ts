@@ -10,6 +10,13 @@ export type PriceCheckerSummary = {
   activeSubscriptions: number;
   pastDueSubscriptions: number;
   marketplaceConnections: number;
+  partners: number;
+  activePartners: number;
+  referrals: number;
+  creditAllocations: number;
+  creditsAllocated: number;
+  creditsAvailable: number;
+  creditsConsumed: number;
   usageRequestsToday: number;
 };
 
@@ -19,7 +26,7 @@ export async function getPriceCheckerSummary(actorUserId: string): Promise<Price
     const admin = createAdminClient();
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
-    const [allProfiles, activeProfiles, suspendedProfiles, allSubscriptions, activeSubscriptions, pastDueSubscriptions, connections, usage] = await Promise.all([
+    const [allProfiles, activeProfiles, suspendedProfiles, allSubscriptions, activeSubscriptions, pastDueSubscriptions, connections, partners, activePartners, referrals, allocations, usage] = await Promise.all([
       admin.from("profiles").select("id", { count: "exact", head: true }),
       admin.from("profiles").select("id", { count: "exact", head: true }).eq("account_status", "active"),
       admin.from("profiles").select("id", { count: "exact", head: true }).eq("account_status", "suspended"),
@@ -27,9 +34,13 @@ export async function getPriceCheckerSummary(actorUserId: string): Promise<Price
       admin.from("subscriptions").select("id", { count: "exact", head: true }).eq("status", "active"),
       admin.from("subscriptions").select("id", { count: "exact", head: true }).eq("status", "past_due"),
       admin.from("marketplace_connections").select("id", { count: "exact", head: true }),
+      admin.from("partner_programs").select("id", { count: "exact", head: true }),
+      admin.from("partner_programs").select("id", { count: "exact", head: true }).eq("status", "active"),
+      admin.from("partner_referrals").select("id", { count: "exact", head: true }),
+      admin.from("search_credit_allocations").select("credits_allocated,credits_available,credits_consumed"),
       admin.from("api_usage_ledger").select("id", { count: "exact", head: true }).gte("created_at", today.toISOString()),
     ]);
-    if ([allProfiles, activeProfiles, suspendedProfiles, allSubscriptions, activeSubscriptions, pastDueSubscriptions, connections, usage].some(result => result.error)) return null;
+    if ([allProfiles, activeProfiles, suspendedProfiles, allSubscriptions, activeSubscriptions, pastDueSubscriptions, connections, partners, activePartners, referrals, allocations, usage].some(result => result.error)) return null;
     await admin.from("portal_audit_events").insert({
       actor_user_id: actorUserId,
       action: "dashboard.viewed",
@@ -44,6 +55,13 @@ export async function getPriceCheckerSummary(actorUserId: string): Promise<Price
       activeSubscriptions: activeSubscriptions.count ?? 0,
       pastDueSubscriptions: pastDueSubscriptions.count ?? 0,
       marketplaceConnections: connections.count ?? 0,
+      partners: partners.count ?? 0,
+      activePartners: activePartners.count ?? 0,
+      referrals: referrals.count ?? 0,
+      creditAllocations: allocations.data?.length ?? 0,
+      creditsAllocated: (allocations.data ?? []).reduce((sum,row)=>sum+Number(row.credits_allocated??0),0),
+      creditsAvailable: (allocations.data ?? []).reduce((sum,row)=>sum+Number(row.credits_available??0),0),
+      creditsConsumed: (allocations.data ?? []).reduce((sum,row)=>sum+Number(row.credits_consumed??0),0),
       usageRequestsToday: usage.count ?? 0,
     };
   } catch {
