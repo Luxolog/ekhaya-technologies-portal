@@ -22,6 +22,23 @@ This document records a read-only inspection of the connected Vercel and Supabas
 
 Do not move or reassign domains as part of development verification.
 
+## Source-database migration gaps
+
+The Hub production Supabase database has none of the Owner Portal tables or RPCs required by the signed endpoints. The development branch contains these unapplied migrations:
+
+- `20261210190000_owner_portal_api_nonce_guard.sql`
+- `20261210210000_owner_portal_store_product_counts.sql`
+- `20261210220000_owner_portal_merchant_pagination.sql`
+- `20261210230000_owner_portal_admin_actions.sql`
+- `20261210240000_owner_portal_operational_summary.sql`
+- `20261210310000_owner_portal_activity_events.sql`
+
+The missing Hub objects include `owner_portal_api_nonces`, `owner_portal_store_product_counts`, `owner_portal_admin_actions`, `owner_portal_activity_events`, and RPCs `owner_portal_merchant_page` and `owner_portal_operational_summary`. Hub's clean local migration/regression workflow passes, but these migrations have not been applied to the live Hub database.
+
+The POS Neon production branch is `main`. It has the businesses, sales, inventory-movement and subscription-event tables, but `owner_portal_api_nonces` is absent. POS migration `database/migrations/0011_owner_portal_api_nonces.sql` is present on development and passes the isolated CI migration suite; it is not applied to production. The live POS source tables currently contain zero business, sale, inventory-movement and subscription-event records.
+
+Do not run these migrations against production as part of development verification. They require an explicit production database-change approval and a controlled maintenance/check procedure.
+
 ## Missing production integration configuration
 
 The Owner Portal Vercel project currently has no environment variables. The Hub and POS production environment variable inventories do not include `EKHAYA_OWNER_PORTAL_API_SECRET`. The Owner Portal needs server-only URLs and matching HMAC secrets for Hub and POS before either signed endpoint can be called from the live dashboard.
