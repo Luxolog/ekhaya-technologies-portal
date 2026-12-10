@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-type StoreItem = { id: string; name: string; status: string };
+type StoreItem = { id: string; name: string; status: string; canRestore: boolean };
 
 export default function HubOwnerActions({
   merchantId,
@@ -74,11 +74,13 @@ export default function HubOwnerActions({
       <div style={{display:"grid",gap:10,marginTop:20}}>
         <strong>Store controls</strong>
         {stores.map(store => {
-          const action = store.status === "published" ? "store.unpublish" : "store.restore";
-          const label = store.status === "published" ? "Unpublish store" : "Restore store";
+          const action = store.status === "published" ? "store.unpublish" : store.canRestore ? "store.restore" : null;
+          const label = store.status === "published" ? "Unpublish store" : store.canRestore ? "Restore store" : "No owner restore pending";
           return <div key={store.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",borderTop:"1px solid #294257",paddingTop:10}}>
             <span>{store.name} <span style={{color:"#8da4bb",fontSize:12}}>· {store.status}</span></span>
-            <button type="button" disabled={Boolean(busy) || reason.trim().length<10} onClick={() => execute(action,store.id)} style={buttonStyle}>{busy === store.id ? "Working…" : label}</button>
+            {action
+              ? <button type="button" disabled={Boolean(busy) || reason.trim().length<10} onClick={() => execute(action,store.id)} style={buttonStyle}>{busy === store.id ? "Working…" : label}</button>
+              : <span style={{color:"#8da4bb",fontSize:12}}>{label}</span>}
           </div>;
         })}
         {stores.length===0?<p style={{color:"#8da4bb",fontSize:13}}>No stores to manage.</p>:null}
