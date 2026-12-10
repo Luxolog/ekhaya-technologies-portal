@@ -11,6 +11,8 @@ export type PriceCheckerSummary = {
   pastDueSubscriptions: number;
   partners: number;
   activePartners: number;
+  pendingPartners: number;
+  subscriptionPlanDistribution: Record<string, number>;
   referrals: number;
   searchesToday: number;
 };
@@ -24,7 +26,7 @@ export async function getPriceCheckerSummary(): Promise<PriceCheckerSummary | nu
     const [
       sellers, activeSellers, suspendedSellers,
       subscriptions, activeSubscriptions, pastDueSubscriptions,
-      partners, activePartners, referrals,
+      partners, activePartners, pendingPartners, referrals,
     ] = await Promise.all([
       admin.from("profiles").select("id", { count: "exact", head: true }),
       admin.from("profiles").select("id", { count: "exact", head: true }).eq("account_status", "active"),
@@ -34,11 +36,30 @@ export async function getPriceCheckerSummary(): Promise<PriceCheckerSummary | nu
       admin.from("subscriptions").select("id", { count: "exact", head: true }).eq("status", "past_due"),
       admin.from("partner_programs").select("id", { count: "exact", head: true }),
       admin.from("partner_programs").select("id", { count: "exact", head: true }).eq("status", "active"),
+      admin.from("partner_programs").select("id", { count: "exact", head: true }).eq("status", "pending"),
       admin.from("partner_referrals").select("id", { count: "exact", head: true }),
     ]);
 
-    const countResults = [sellers, activeSellers, suspendedSellers, subscriptions, activeSubscriptions, pastDueSubscriptions, partners, activePartners, referrals];
+    const countResults = [sellers, activeSellers, suspendedSellers, subscriptions, activeSubscriptions, pastDueSubscriptions, partners, activePartners, pendingPartners, referrals];
     if (countResults.some(result => result.error)) return null;
+
+    const subscriptionPlanDistribution: Record<string, number> = {};
+    let subscriptionOffset = 0;
+    const subscriptionBatchSize = 1000;
+    while (true) {
+      const subscriptionPage = await admin.from("subscriptions")
+        .select("plan_code")
+        .order("id", { ascending: true })
+        .range(subscriptionOffset, subscriptionOffset + subscriptionBatchSize - 1);
+      if (subscriptionPage.error) return null;
+      const rows = subscriptionPage.data ?? [];
+      for (const row of rows) {
+        const code = row.plan_code ?? "unknown";
+        subscriptionPlanDistribution[code] = (subscriptionPlanDistribution[code] ?? 0) + 1;
+      }
+      if (rows.length < subscriptionBatchSize) break;
+      subscriptionOffset += subscriptionBatchSize;
+    }
 
     // PostgREST caps individual responses. Sum daily usage in ordered pages so
     // the dashboard never silently undercounts after the first 1,000 rows.
@@ -67,6 +88,8 @@ export async function getPriceCheckerSummary(): Promise<PriceCheckerSummary | nu
       pastDueSubscriptions: pastDueSubscriptions.count ?? 0,
       partners: partners.count ?? 0,
       activePartners: activePartners.count ?? 0,
+      pendingPartners: pendingPartners.count ?? 0,
+      subscriptionPlanDistribution,
       referrals: referrals.count ?? 0,
       searchesToday,
     };
