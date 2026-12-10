@@ -9,7 +9,7 @@ export default async function PriceCheckerUsage(){
  {!data?<section className="panel"><p className="notice">Usage data is unavailable.</p></section>:<>
  <section className="grid">
  <article className="panel"><div className="metric-label">API requests today</div><div className="metric-value">{data.usageRequestsToday}</div><div className="metric-note">Rows recorded since midnight UTC in api_usage_ledger.</div></article>
- <article className="panel"><div className="metric-label">Credits charged today</div><div className="metric-value">{data.creditsChargedToday}</div><div className="metric-note">Sum of credits_charged in today's ledger rows.</div></article>
+ <article className="panel"><div className="metric-label">Credits charged today</div><div className="metric-value">{data.creditsChargedToday}</div><div className="metric-note">Sum of credits_charged in today&apos;s ledger rows.</div></article>
  <article className="panel"><div className="metric-label">Product searches today</div><div className="metric-value">{data.productSearchesToday}</div><div className="metric-note">Sum of user_daily_usage.product_searches.</div></article>
  <article className="panel"><div className="metric-label">Live refreshes today</div><div className="metric-value">{data.liveRefreshesToday}</div></article>
  <article className="panel"><div className="metric-label">Cache hits today</div><div className="metric-value">{data.cacheHitsToday}</div></article>
