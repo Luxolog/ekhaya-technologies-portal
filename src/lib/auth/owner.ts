@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Owner identity is stored in the portal's own profiles table.
- * Product roles must never be used as portal owner authorization.
+ * Portal authorization is independent of Price Checker seller/partner roles.
+ * Only owner_portal.portal_profiles can grant access to this application.
  */
 export async function requirePortalOwner() {
   const supabase = await createClient();
@@ -12,6 +12,7 @@ export async function requirePortalOwner() {
   if (authError || !user) redirect("/login");
 
   const { data: profile, error } = await supabase
+    .schema("owner_portal")
     .from("portal_profiles")
     .select("role, status")
     .eq("user_id", user.id)
