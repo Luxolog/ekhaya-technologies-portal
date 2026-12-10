@@ -48,3 +48,9 @@ Development adapters and owner-only views are being built for Hub, Price Checker
 Target hostname: `portal.ekhayatech.co.za`.
 
 Production deployment, DNS changes, production database changes and product-side mutations require separate explicit approval. A code commit or pull request does not authorize deployment.
+## Verified integration notes
+
+- Price Checker owner summaries use only the current source tables: `profiles`, `subscriptions`, `marketplace_connections`, `user_daily_usage` and `api_usage_ledger`. Partner programmes and credit-allocation totals are not represented until an authoritative source schema is confirmed.
+- Partner management remains unavailable rather than showing inferred or placeholder records.
+- Hub and POS owner endpoints use signed, read-only requests. Their development endpoints must pass CI and source-database migration checks before the portal is described as connected.
+- A successful CI build validates code only; it does not prove production credentials, migration state, DNS, or live end-to-end connectivity.
