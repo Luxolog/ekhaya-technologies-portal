@@ -88,6 +88,12 @@ export type HubSummary = {
       expired: number;
       cancelled: number;
     };
+    subscriptionPayments: {
+      succeededCount: number;
+      pendingCount: number;
+      failedCount: number;
+      confirmedRevenueZar: number;
+    };
     planDistribution: Record<string, number>;
     productCount: number;
     customerEnquiryCount: number;
