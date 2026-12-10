@@ -142,6 +142,7 @@ export type HubMerchant = {
     status: string;
     createdAt: string;
     productCount: number;
+    canRestore: boolean;
     domains: Array<{domain:string;verificationStatus:string;sslStatus:string}>;
   }>;
 };
