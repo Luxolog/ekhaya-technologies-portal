@@ -26,6 +26,7 @@ export default async function DashboardPage() {
         <div className="nav-label">Management</div>
         <Link className="nav-item" href="/sellers">Sellers</Link>
         <Link className="nav-item" href="/partners">Partners</Link>
+        <Link className="nav-item" href="/audit-log">Audit log</Link>
         <a className="nav-item" href="#accounts">Accounts</a>
         <a className="nav-item" href="#billing">Platform billing</a>
         <a className="nav-item" href="#administration">Administration</a>
@@ -67,7 +68,7 @@ export default async function DashboardPage() {
           <article className="panel" id="partners"><h3>Partners</h3><p className="notice">Partner programmes, referrals and commission records remain separate from seller accounts and Hub merchant subscriptions.</p><Link href="/partners" style={{color:"#43d6c5"}}>Open partner management →</Link></article>
           <article className="panel" id="accounts"><h3>Accounts</h3><p className="notice">Secure product account linking will require proof of control of both accounts. Matching email addresses alone will not link accounts.</p></article>
           <article className="panel" id="billing"><h3>Platform billing</h3><p className="notice">Reserved for Ekhaya Technologies subscription revenue. Merchant sales and Price Checker customer payments remain in their respective products.</p></article>
-          <article className="panel" id="administration"><h3>Administration & security</h3><p className="notice">Owner authorization is checked server-side against the isolated owner_portal schema. Sensitive actions will require confirmation, a reason and an audit record.</p></article>
+          <article className="panel" id="administration"><h3>Administration & security</h3><p className="notice">Owner authorization is checked server-side against the isolated owner_portal schema. Sensitive actions will require confirmation, a reason and an audit record.</p><Link href="/audit-log" style={{color:"#43d6c5"}}>Review audit activity →</Link></article>
         </section>
       </main>
     </div>
