@@ -2,72 +2,85 @@ import { requirePortalOwner } from "@/lib/auth/owner";
 import { getHubSummary, getPriceCheckerSummary } from "@/lib/dashboard";
 import LogoutButton from "./logout-button";
 
-const products = [
-  { key:"hub", title:"Ekhaya Hub", description:"Multi-tenant commerce platform for merchants to build, publish and manage their own online stores.", status:hub ? "Connected · live summary" : "Awaiting signed Hub API credentials", detail:"Merchant, store and subscription oversight" },
-  { key:"price-checker", title:"Ekhaya Price Checker", description:"Marketplace intelligence for sellers, including product price comparisons, search usage and credit management.", status:"Connected to shared Supabase project", detail:"Seller, subscriber and usage oversight" },
+const platforms = [
+  { key: "hub", name: "Ekhaya Hub", description: "Online stores, merchants, products and subscriptions.", href: "/hub-merchants", area: "Commerce" },
+  { key: "pos", name: "Ekhaya POS", description: "Merchant tills, branches, sales, staff and stock operations.", href: null, area: "Commerce" },
+  { key: "price-checker", name: "Ekhaya Price Checker", description: "Marketplace sellers, searches, credits and usage.", href: "/sellers", area: "Intelligence" },
+  { key: "business-leads", name: "Ekhaya Business Leads", description: "Lead inventory, allocations, subscriptions and payments.", href: null, area: "Growth" },
+  { key: "digital-solutions", name: "Digital Solutions", description: "Client projects, service delivery, support and renewals.", href: null, area: "Services" },
+  { key: "future", name: "Future Ekhaya Products", description: "Register and connect new products through the master portal.", href: null, area: "Platform" },
 ];
+
+function Metric({ label, value, note }: { label: string; value: string | number; note: string }) {
+  return <article className="panel"><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-note">{note}</div></article>;
+}
 
 export default async function DashboardPage() {
   const { user } = await requirePortalOwner();
   const [priceChecker, hub] = await Promise.all([getPriceCheckerSummary(user.id), getHubSummary()]);
+  const connectedCount = Number(Boolean(priceChecker)) + Number(Boolean(hub));
+  const activeModules = platforms.length;
 
   return (
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">E</div>
-          <div><div className="brand-name">EKHAYA TECHNOLOGIES</div><div className="brand-sub">OWNER CONTROL CENTRE</div></div>
+          <div><div className="brand-name">EKHAYA TECHNOLOGIES</div><div className="brand-sub">MASTER CONTROL CENTRE</div></div>
         </div>
-        <div className="nav-label">Workspace</div>
-        <a className="nav-item active" href="#">Overview</a>
+        <div className="nav-label">Master workspace</div>
+        <a className="nav-item active" href="/">Overview</a>
+        <a className="nav-item" href="#platforms">All platforms</a>
         <a className="nav-item" href="/hub-merchants">Hub merchants</a>
-        <a className="nav-item" href="/sellers">Price Checker</a>
-        <div className="nav-label">Management</div>
-        <a className="nav-item" href="/sellers">Sellers</a>
-        <a className="nav-item" href="/partners">Partners</a>
-        <a className="nav-item" href="#accounts">Accounts</a>
-        <a className="nav-item" href="#billing">Platform billing</a>
-        <a className="nav-item" href="#administration">Administration</a>
-        <div className="sidebar-foot">One owner dashboard.<br/>Independent products. Shared oversight.</div>
+        <a className="nav-item" href="/sellers">Price Checker sellers</a>
+        <a className="nav-item" href="/partners">Partners & referrals</a>
+        <div className="nav-label">Group administration</div>
+        <a className="nav-item" href="#customers">Customers & accounts</a>
+        <a className="nav-item" href="#subscriptions">Subscriptions & revenue</a>
+        <a className="nav-item" href="#activity">Activity & audit</a>
+        <a className="nav-item" href="#security">Security & access</a>
+        <div className="sidebar-foot">One master portal. Every Ekhaya product. Independent product data with central oversight.</div>
       </aside>
+
       <main className="main">
         <header className="topbar">
-          <div><div className="eyebrow">Ekhaya Technologies</div><h1>Good day, Owner.</h1><div className="subheading">{user.email ?? "Authenticated owner"} · Secure control centre</div></div>
-          <LogoutButton/>
+          <div><div className="eyebrow">Ekhaya Technologies · Group administration</div><h1>Master Owner Dashboard</h1><div className="subheading">{user.email ?? "Authenticated owner"} · Owner-only control centre</div></div>
+          <LogoutButton />
         </header>
 
-        <div className="section-head"><h2>Price Checker overview</h2><span>{priceChecker ? "Live data · existing Price Checker database" : "Waiting for server credentials or data access"}</span></div>
-        {priceChecker ? <section className="grid" aria-label="Price Checker metrics">
-          <article className="panel"><div className="metric-label">Seller accounts</div><div className="metric-value">{priceChecker.sellerAccounts}</div><div className="metric-note">{priceChecker.activeSellerAccounts} active · {priceChecker.suspendedSellerAccounts} suspended</div></article>
-          <article className="panel"><div className="metric-label">Subscriptions</div><div className="metric-value">{priceChecker.subscriptions}</div><div className="metric-note">{priceChecker.activeSubscriptions} active · {priceChecker.pastDueSubscriptions} past due</div></article>
-          <article className="panel"><div className="metric-label">Partners</div><div className="metric-value">{priceChecker.partners}</div><div className="metric-note">{priceChecker.activePartners} active</div></article>
-          <article className="panel"><div className="metric-label">Referrals</div><div className="metric-value">{priceChecker.referrals}</div><div className="metric-note">{priceChecker.searchesToday} searches and refreshes today</div></article>
-        </section> : <section className="panel"><p className="notice">Price Checker summary is not available yet. The portal will not display placeholder counts as live data.</p></section>}
-
-        <div className="section-head"><h2>Ekhaya Hub overview</h2><span>{hub ? `Live data · updated ${new Date(hub.generatedAt).toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg" })}` : "Waiting for signed Hub integration"}</span></div>
-        {hub ? <section className="grid" aria-label="Ekhaya Hub metrics">
-          <article className="panel"><div className="metric-label">Merchants</div><div className="metric-value">{hub.summary.merchantCount}</div><div className="metric-note">{hub.summary.registrationsToday} registered today</div></article>
-          <article className="panel"><div className="metric-label">Stores</div><div className="metric-value">{hub.summary.storeCount}</div><div className="metric-note">{hub.summary.publishedStoreCount} published · {hub.summary.draftStoreCount} drafts · {hub.summary.suspendedStoreCount} suspended</div></article>
-          <article className="panel"><div className="metric-label">Subscriptions</div><div className="metric-value">{hub.summary.subscriptionCounts.active}</div><div className="metric-note">{hub.summary.subscriptionCounts.trialing} trialing · {hub.summary.subscriptionCounts.pastDue} past due</div></article>
-          <article className="panel"><div className="metric-label">Products & enquiries</div><div className="metric-value">{hub.summary.productCount}</div><div className="metric-note">{hub.summary.customerEnquiryCount} customer enquiries</div></article>
-        </section> : <section className="panel"><p className="notice">Hub remains separate from the Owner Portal database. Live merchant metrics will appear after the signed server-to-server credentials are configured.</p></section>}
-
-        <div className="section-head"><h2>Connected platforms</h2><span>Independent products · central oversight</span></div>
-        <section className="products">
-          {products.map(product => <article className="panel product-card" id={product.key} key={product.key}>
-            <div><div className="product-top"><div className="product-symbol">{product.key==="hub"?"H":"P"}</div><span className="status">{product.status}</span></div><h3>{product.title}</h3><p>{product.description}</p></div>
-            <div className="product-foot"><span>{product.detail}</span><span>↗</span></div>
-          </article>)}
+        <section className="hero-panel">
+          <div><div className="eyebrow">Platform command centre</div><h2>One view of the entire Ekhaya ecosystem.</h2><p>Monitor products, customers, merchants, subscriptions, platform activity and integration health from one secure administration workspace.</p></div>
+          <div className="hero-status"><strong>{connectedCount} / {activeModules}</strong><span>product connections reporting data</span></div>
         </section>
 
-        <div className="section-head"><h2>Management centre</h2><span>Separate product workspaces</span></div>
+        <div className="section-head"><h2>Group overview</h2><span>Only verified source data is shown</span></div>
+        <section className="grid" aria-label="Group overview metrics">
+          <Metric label="Products in master register" value={activeModules} note="Including products awaiting integration" />
+          <Metric label="Connected data sources" value={connectedCount} note="Hub and Price Checker summaries" />
+          <Metric label="Price Checker sellers" value={priceChecker?.sellerAccounts ?? "—"} note={priceChecker ? `${priceChecker.activeSellerAccounts} active accounts` : "Live connection unavailable"} />
+          <Metric label="Hub merchants" value={hub?.summary.merchantCount ?? "—"} note={hub ? `${hub.summary.storeCount} stores registered` : "Signed Hub connection not configured"} />
+        </section>
+
+        <div className="section-head" id="platforms"><h2>All Ekhaya platforms</h2><span>Master product register</span></div>
+        <section className="platform-grid">
+          {platforms.map((platform) => {
+            const connected = platform.key === "hub" ? Boolean(hub) : platform.key === "price-checker" ? Boolean(priceChecker) : false;
+            return <article className="panel platform-card" key={platform.key}>
+              <div className="platform-heading"><span className="platform-icon">{platform.name.split(" ").map(word => word[0]).slice(0, 2).join("")}</span><span className={connected ? "status status-live" : "status"}>{connected ? "Connected · data available" : "Integration required"}</span></div>
+              <div><div className="platform-area">{platform.area}</div><h3>{platform.name}</h3><p>{platform.description}</p></div>
+              <div className="product-foot">{platform.href ? <a href={platform.href}>Open administration →</a> : <span>Master module reserved</span>}<span>{connected ? "Live summary" : "Not reporting"}</span></div>
+            </article>;
+          })}
+        </section>
+
+        <div className="section-head"><h2>Operational administration</h2><span>Group-wide capabilities</span></div>
         <section className="activity">
-          <article className="panel" id="sellers"><h3>Price Checker sellers</h3><p className="notice">Seller accounts and subscriptions remain in Price Checker. They are not combined with Hub merchants or Partners.</p><a href="/sellers" style={{color:"#43d6c5"}}>Open seller management →</a></article>
-          <article className="panel" id="partners"><h3>Partners</h3><p className="notice">Partner programmes, referrals and commission records remain separate from seller accounts and Hub merchant subscriptions.</p><a href="/partners" style={{color:"#43d6c5"}}>Open partner management →</a></article>
-          <article className="panel" id="accounts"><h3>Accounts</h3><p className="notice">Secure product account linking will require proof of control of both accounts. Matching email addresses alone will not link accounts.</p></article>
-          <article className="panel" id="billing"><h3>Platform billing</h3><p className="notice">Reserved for Ekhaya Technologies subscription revenue. Merchant sales and Price Checker customer payments remain in their respective products.</p></article>
-          <article className="panel" id="administration"><h3>Administration & security</h3><p className="notice">Owner authorization is checked server-side against the isolated owner_portal schema. Sensitive actions will require confirmation, a reason and an audit record.</p></article>
+          <article className="panel" id="customers"><h3>Customers & account directory</h3><p className="notice">A unified view of linked identities and product access. Account linking must be verified in each product; matching email addresses alone are not proof of ownership.</p></article>
+          <article className="panel" id="subscriptions"><h3>Subscriptions & revenue</h3><p className="notice">Consolidated subscription oversight with separate ledgers for Ekhaya platform subscriptions, Hub merchant subscriptions and Price Checker customer payments.</p></article>
+          <article className="panel" id="activity"><h3>Activity & audit trail</h3><p className="notice">A central audit view for owner access, integration health and administrative events, with source product and outcome recorded.</p></article>
+          <article className="panel" id="security"><h3>Security & access control</h3><p className="notice">Owner-only server authorization, least-privilege product connections, protected secrets and auditable administrative actions.</p></article>
         </section>
+        <p className="footer-note">Product records and transaction data remain in their source systems. The master portal provides central oversight and does not combine independent payment or customer ledgers.</p>
       </main>
     </div>
   );
