@@ -42,7 +42,7 @@ export async function getPriceCheckerSummary(actorUserId: string): Promise<Price
 
     if ([allProfiles, activeProfiles, suspendedProfiles, allSubscriptions, activeSubscriptions, pastDueSubscriptions, connections, usage, dailyUsage].some(result => result.error)) return null;
 
-    await admin.schema("owner_portal").from("portal_audit_events").insert({
+    await admin.from("portal_audit_events").insert({
       actor_user_id: actorUserId,
       action: "dashboard.viewed",
       target_type: "price_checker",
