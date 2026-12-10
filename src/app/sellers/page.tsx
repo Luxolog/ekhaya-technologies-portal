@@ -3,7 +3,7 @@ import { requirePortalOwner } from "@/lib/auth/owner";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export default async function SellersPage() {
-  await requirePortalOwner();
+  await requirePortalOwner("price_checker_sellers");
   const admin = createAdminClient();
   const [profilesResult, usersResult] = await Promise.all([
     admin.from("profiles")
