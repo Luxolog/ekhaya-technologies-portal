@@ -1,13 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { getRequiredEnv } from "@/lib/config";
+import { getRequiredEnv, getSupabasePublishableKey } from "@/lib/config";
 
 export async function createClient() {
   const cookieStore = await cookies();
 
   return createServerClient(
     getRequiredEnv("NEXT_PUBLIC_SUPABASE_URL"),
-    getRequiredEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
+    getSupabasePublishableKey(),
     {
       cookies: {
         getAll() {
@@ -19,7 +19,7 @@ export async function createClient() {
               cookieStore.set(name, value, options),
             );
           } catch {
-            // Server Components cannot write cookies. Middleware/route handlers refresh them.
+            // Server Components cannot write cookies. Middleware refreshes them.
           }
         },
       },
