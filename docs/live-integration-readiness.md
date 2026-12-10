@@ -53,10 +53,10 @@ At the time of inspection:
 - No POS integration record exists.
 - No verified cross-product account links exist.
 - Migrations 0001–0003 are recorded as applied.
-- Migration 0004 (register POS integration) and migration 0005 (allow POS account links) are not recorded as applied.
+- Migrations 0004 (register POS integration), 0005 (allow POS account links) and 0006 (restricted verified-account view) are not recorded as applied.
 - The live account-link product constraint currently permits Hub and Price Checker only.
 
-Apply migrations 0004 and 0005 to the intended environment only after the release owner explicitly approves the database change. Do not apply them as part of this development task.
+Apply migrations 0004, 0005 and 0006 to the intended environment only after the release owner explicitly approves the database change. Do not apply them as part of this development task.
 
 ## Data and privacy boundaries
 
