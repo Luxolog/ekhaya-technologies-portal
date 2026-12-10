@@ -126,6 +126,17 @@ export type HubMerchant = {
   plan: string;
   subscriptionStatus: string;
   subscriptionPeriodEnd: string | null;
+  subscriptionHistory: Array<{
+    id: string;
+    plan: string;
+    status: string;
+    provider: string | null;
+    currentPeriodStart: string | null;
+    currentPeriodEnd: string | null;
+    cancelAtPeriodEnd: boolean;
+    createdAt: string;
+    payments: Array<{id:string;provider:string;amount:number;currency:string;status:string;createdAt:string;updatedAt:string}>;
+  }>;
   stores: Array<{
     id: string;
     name: string;
