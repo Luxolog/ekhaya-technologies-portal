@@ -52,3 +52,7 @@ export default async function HubMerchantDetailPage({ params }: { params: Promis
     <p style={{color:"#8da4bb",fontSize:12,marginTop:20}}>Owner actions such as suspension, store unpublishing, plan changes and payment interventions are not enabled in this read-only milestone.</p>
   </main>;
 }
+
+
+const th={padding:"12px 10px",borderBottom:"1px solid #294257",color:"#8da4bb",fontWeight:600,whiteSpace:"nowrap" as const};
+const td={padding:"13px 10px",borderBottom:"1px solid #1b3043",verticalAlign:"top" as const};
