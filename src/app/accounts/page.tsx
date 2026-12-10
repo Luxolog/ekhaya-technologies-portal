@@ -11,20 +11,11 @@ const productNames: Record<string, string> = {
 export default async function AccountsPage() {
   await requirePortalOwner();
   const admin = createAdminClient();
-  const [linksResult, integrationsResult] = await Promise.all([
-    admin.schema("owner_portal").from("portal_account_links")
-      .select("id,portal_user_id,product_key,external_subject_ref,proof_verified_at,linked_at")
-      .eq("status", "active")
-      .not("proof_verified_at", "is", null)
-      .order("linked_at", { ascending: false })
-      .limit(100),
-    admin.schema("owner_portal").from("portal_integrations")
-      .select("product_key,display_name,status,last_success_at")
-      .order("display_name"),
-  ]);
+  const linksResult = await admin.from("portal_verified_account_links")
+    .select("id,portal_user_id,product_key,external_subject_ref,proof_verified_at,linked_at")
+    .order("linked_at", { ascending: false })
+    .limit(100);
   const links = linksResult.error ? [] : linksResult.data ?? [];
-  const integrations = integrationsResult.error ? [] : integrationsResult.data ?? [];
-  const integrationByProduct = new Map(integrations.map(item => [item.product_key, item]));
 
   return <main style={{maxWidth:1280,margin:"32px auto",padding:24,color:"#f5f8fb"}}>
     <Link href="/" style={{color:"#43d6c5"}}>← Owner dashboard</Link>
@@ -36,12 +27,11 @@ export default async function AccountsPage() {
 
     <section className="grid">
       {Object.entries(productNames).map(([key,name]) => {
-        const integration = integrationByProduct.get(key);
         const count = links.filter(link => link.product_key === key).length;
         return <article className="panel" key={key}>
           <div className="metric-label">{name}</div>
           <div className="metric-value">{count}</div>
-          <div className="metric-note">{integration?.status === "connected" ? "Integration marked connected" : "Integration not yet verified"}</div>
+          <div className="metric-note">{count > 0 ? "Verified account links" : "No verified account links yet"}</div>
         </article>;
       })}
     </section>
@@ -49,7 +39,7 @@ export default async function AccountsPage() {
     <section className="panel" style={{marginTop:22,overflowX:"auto"}}>
       <h2 style={{fontSize:18,marginBottom:8}}>Verified linked accounts</h2>
       <p className="notice">Only links with active status and a recorded proof-verification timestamp appear here. Matching email addresses or display names are never treated as proof of account ownership.</p>
-      {linksResult.error || integrationsResult.error ? <p className="notice">The account-link registry could not be read. Check the owner_portal schema migration and server-side service-role connection.</p> :
+      {linksResult.error ? <p className="notice">The account-link registry could not be read. Apply the restricted verified-account view migration and check the server-side service-role connection.</p> :
       links.length === 0 ? <p className="notice">No verified cross-product account links exist yet. The directory is ready, but product-side proof-of-control flows must be connected before accounts can be linked.</p> :
       <table style={{width:"100%",borderCollapse:"collapse",textAlign:"left",fontSize:13}}>
         <thead><tr>{["Product","Portal account reference","Verified product account reference","Verified at","Linked at"].map(label=><th key={label} style={th}>{label}</th>)}</tr></thead>
