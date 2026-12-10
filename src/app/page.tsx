@@ -1,10 +1,10 @@
 import { requirePortalOwner } from "@/lib/auth/owner";
-import { getHubSummary, getPriceCheckerSummary } from "@/lib/dashboard";
+import { getHubSummary, getPriceCheckerSummary, getPosSummary } from "@/lib/dashboard";
 import LogoutButton from "./logout-button";
 
 const platforms = [
   { key: "hub", name: "Ekhaya Hub", description: "Online stores, merchants, products and subscriptions.", href: "/hub-merchants", area: "Commerce" },
-  { key: "pos", name: "Ekhaya POS", description: "Merchant tills, branches, sales, staff and stock operations.", href: null, area: "Commerce" },
+  { key: "pos", name: "Ekhaya POS", description: "Merchant businesses, recorded sales, products, stock and subscriptions.", href: "/pos", area: "Commerce" },
   { key: "price-checker", name: "Ekhaya Price Checker", description: "Marketplace sellers, searches, credits and usage.", href: "/sellers", area: "Intelligence" },
   { key: "business-leads", name: "Ekhaya Business Leads", description: "Lead inventory, allocations, subscriptions and payments.", href: null, area: "Growth" },
   { key: "digital-solutions", name: "Digital Solutions", description: "Client projects, service delivery, support and renewals.", href: null, area: "Services" },
@@ -17,8 +17,8 @@ function Metric({ label, value, note }: { label: string; value: string | number;
 
 export default async function DashboardPage() {
   const { user } = await requirePortalOwner();
-  const [priceChecker, hub] = await Promise.all([getPriceCheckerSummary(user.id), getHubSummary()]);
-  const connectedCount = Number(Boolean(priceChecker)) + Number(Boolean(hub));
+  const [priceChecker, hub, pos] = await Promise.all([getPriceCheckerSummary(user.id), getHubSummary(), getPosSummary()]);
+  const connectedCount = Number(Boolean(priceChecker)) + Number(Boolean(hub)) + Number(Boolean(pos));
   const activeModules = platforms.length;
 
   return (
@@ -59,12 +59,14 @@ export default async function DashboardPage() {
           <Metric label="Connected data sources" value={connectedCount} note="Hub and Price Checker summaries" />
           <Metric label="Price Checker sellers" value={priceChecker?.sellerAccounts ?? "—"} note={priceChecker ? `${priceChecker.activeSellerAccounts} active accounts` : "Live connection unavailable"} />
           <Metric label="Hub merchants" value={hub?.summary.merchantCount ?? "—"} note={hub ? `${hub.summary.storeCount} stores registered` : "Signed Hub connection not configured"} />
+          <Metric label="POS businesses" value={pos?.summary.businessCount ?? "—"} note={pos ? `${pos.summary.activeBusinessCount} active businesses` : "Signed POS connection not configured"} />
+          <Metric label="POS sales today" value={pos ? `R${Number(pos.summary.salesToday).toLocaleString("en-ZA",{minimumFractionDigits:2,maximumFractionDigits:2})}` : "—"} note={pos ? `${pos.summary.transactionsToday} paid transactions` : "POS data unavailable"} />
         </section>
 
         <div className="section-head" id="platforms"><h2>All Ekhaya platforms</h2><span>Master product register</span></div>
         <section className="platform-grid">
           {platforms.map((platform) => {
-            const connected = platform.key === "hub" ? Boolean(hub) : platform.key === "price-checker" ? Boolean(priceChecker) : false;
+            const connected = platform.key === "hub" ? Boolean(hub) : platform.key === "price-checker" ? Boolean(priceChecker) : platform.key === "pos" ? Boolean(pos) : false;
             return <article className="panel platform-card" key={platform.key}>
               <div className="platform-heading"><span className="platform-icon">{platform.name.split(" ").map(word => word[0]).slice(0, 2).join("")}</span><span className={connected ? "status status-live" : "status"}>{connected ? "Connected · data available" : "Integration required"}</span></div>
               <div><div className="platform-area">{platform.area}</div><h3>{platform.name}</h3><p>{platform.description}</p></div>
