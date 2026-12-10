@@ -15,7 +15,7 @@ export type PriceCheckerSummary = {
   searchesToday: number;
 };
 
-export async function getPriceCheckerSummary(actorUserId: string): Promise<PriceCheckerSummary | null> {
+export async function getPriceCheckerSummary(): Promise<PriceCheckerSummary | null> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)) return null;
 
   try {
