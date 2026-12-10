@@ -45,12 +45,14 @@ Development adapters and owner-only views are being built for Hub, Price Checker
 
 ## Deployment
 
-Target hostname: `portal.ekhayatech.co.za`.
+Permanent dashboard URL: `https://ekhayatech.co.za/owner/`.
 
-Production deployment, DNS changes, production database changes and product-side mutations require separate explicit approval. A code commit or pull request does not authorize deployment.
+The Owner Portal must be integrated under the existing main-domain application route. Do not attach the apex domain to this project or introduce a separate owner subdomain. Preserve the main homepage, Price Checker routes, Hub hostname, POS routes, authentication callbacks, cookies, static assets and API paths. The routing implementation must be validated in a non-production environment before any production routing change.
+
+Production deployment (including previews), DNS or domain routing changes, production database changes and product-side mutations require separate explicit approval using the exact word `APPROVE`. No OTP is required. A code commit or pull request does not authorize deployment.
 ## Verified integration notes
 
 - Price Checker owner summaries use only the current source tables: `profiles`, `subscriptions`, `marketplace_connections`, `user_daily_usage` and `api_usage_ledger`. Partner programme, referral, commission and paid search-credit record counts are shown on the read-only Partner page using tables verified in the live Price Checker database. The checked-in Price Checker migration directory is incomplete relative to the live migration history.
-- Partner management remains unavailable rather than showing inferred or placeholder records.
+- Partner programme, referral, commission and statement summaries are available from the verified Price Checker source tables; unavailable source data must remain visibly unavailable rather than being inferred or replaced with placeholder records.
 - Hub and POS owner endpoints use signed, read-only requests. Their development endpoints must pass CI and source-database migration checks before the portal is described as connected.
 - A successful CI build validates code only; it does not prove production credentials, migration state, DNS, or live end-to-end connectivity.
