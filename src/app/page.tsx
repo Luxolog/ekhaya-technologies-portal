@@ -45,6 +45,7 @@ export default async function DashboardPage() {
         <Link className="nav-item" href="/pos/sales">POS sales</Link>
         <Link className="nav-item" href="/pos/subscriptions">POS subscriptions</Link>
         <Link className="nav-item" href="/partners">Partners & referrals</Link>
+        <Link className="nav-item" href="/audit-log">Audit log</Link>
         <div className="nav-label">Group administration</div>
         <Link className="nav-item" href="/accounts">Customers & accounts</Link>
         <Link className="nav-item" href="/finance">Subscriptions & revenue</Link>
