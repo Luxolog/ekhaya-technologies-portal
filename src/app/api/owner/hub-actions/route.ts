@@ -12,6 +12,16 @@ function isUuid(value: unknown): value is string {
 }
 
 export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  if (!origin) return NextResponse.json({ error: "A same-origin request is required." }, { status: 403 });
+  try {
+    if (new URL(origin).origin !== new URL(request.url).origin) {
+      return NextResponse.json({ error: "Cross-origin owner actions are not allowed." }, { status: 403 });
+    }
+  } catch {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Sign in is required." }, { status: 401 });
