@@ -50,7 +50,7 @@ Target hostname: `portal.ekhayatech.co.za`.
 Production deployment, DNS changes, production database changes and product-side mutations require separate explicit approval. A code commit or pull request does not authorize deployment.
 ## Verified integration notes
 
-- Price Checker owner summaries use only the current source tables: `profiles`, `subscriptions`, `marketplace_connections`, `user_daily_usage` and `api_usage_ledger`. Partner programmes and credit-allocation totals are not represented until an authoritative source schema is confirmed.
+- Price Checker owner summaries use only the current source tables: `profiles`, `subscriptions`, `marketplace_connections`, `user_daily_usage` and `api_usage_ledger`. Partner programme, referral, commission and paid search-credit record counts are shown on the read-only Partner page using tables verified in the live Price Checker database. The checked-in Price Checker migration directory is incomplete relative to the live migration history.
 - Partner management remains unavailable rather than showing inferred or placeholder records.
 - Hub and POS owner endpoints use signed, read-only requests. Their development endpoints must pass CI and source-database migration checks before the portal is described as connected.
 - A successful CI build validates code only; it does not prove production credentials, migration state, DNS, or live end-to-end connectivity.
