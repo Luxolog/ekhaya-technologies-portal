@@ -9,6 +9,7 @@ on:
       - main
       - "feat/**"
       - "reconcile/**"
+      - "reconcile-owner-controls"
       - "chore/**"
 
 permissions:
