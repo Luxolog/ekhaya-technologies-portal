@@ -13,7 +13,7 @@ export default async function HubMerchantsPage({searchParams}:{searchParams:Sear
  const pageUrl=(next:number)=>{const s=new URLSearchParams();if(p.q)s.set("q",p.q);if(p.status)s.set("status",p.status);if(p.plan)s.set("plan",p.plan);s.set("page",String(next));return `/hub-merchants?${s.toString()}`;};
  return <main style={{maxWidth:1440,margin:"32px auto",padding:24,color:"#f5f8fb"}}>
   <Link href="/" style={{color:"#43d6c5"}}>← Owner dashboard</Link>
-  <header style={{margin:"24px 0"}}><p style={{color:"#43d6c5",letterSpacing:".12em",fontSize:11}}>EKHAYA HUB</p><h1 style={{fontSize:30,margin:"8px 0"}}>Hub merchants</h1><p style={{color:"#8da4bb"}}>Merchant and store oversight from Hub's source-of-truth database. Read-only access.</p></header>
+  <header style={{margin:"24px 0"}}><p style={{color:"#43d6c5",letterSpacing:".12em",fontSize:11}}>EKHAYA HUB</p><h1 style={{fontSize:30,margin:"8px 0"}}>Hub merchants</h1><p style={{color:"#8da4bb"}}>Merchant and store oversight from Hub&apos;s source-of-truth database. Read-only access.</p></header>
   {!data?<section className="panel"><p className="notice">Hub merchant records are unavailable. Check the signed Hub integration and server-only credentials.</p></section>:<>
    <section className="grid">
     <article className="panel"><div className="metric-label">Total merchants</div><div className="metric-value">{data.totalCount}</div></article>
