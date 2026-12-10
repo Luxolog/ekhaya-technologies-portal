@@ -27,9 +27,9 @@ export default async function HubMerchantsPage({ searchParams }: { searchParams:
   const visible = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const query = (nextPage: number) => {
     const search = new URLSearchParams();
-    if (params.q) search.set("q", params.q);
-    if (params.status) search.set("status", params.status);
-    if (params.plan) search.set("plan", params.plan);
+    if (qValue) search.set("q", qValue);
+    if (status) search.set("status", status);
+    if (plan) search.set("plan", plan);
     search.set("page", String(nextPage));
     return `/hub-merchants?${search.toString()}`;
   };
