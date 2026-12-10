@@ -40,6 +40,8 @@ export default async function DashboardPage() {
         <a className="nav-item" href="/price-checker/usage">Price Checker usage</a>
         <a className="nav-item" href="/pos">POS overview</a>
         <a className="nav-item" href="/pos/businesses">POS businesses</a>
+        <a className="nav-item" href="/pos/sales">POS sales</a>
+        <a className="nav-item" href="/pos/subscriptions">POS subscriptions</a>
         <a className="nav-item" href="/partners">Partners & referrals</a>
         <div className="nav-label">Group administration</div>
         <a className="nav-item" href="#customers">Customers & accounts</a>
