@@ -3,7 +3,7 @@ import { requirePortalOwner } from "@/lib/auth/owner";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export default async function PartnersPage() {
-  await requirePortalOwner();
+  await requirePortalOwner("partners");
   const admin = createAdminClient();
   const [partnersResult, referralsResult] = await Promise.all([
     admin.from("partner_programs")
