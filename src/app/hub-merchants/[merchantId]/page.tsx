@@ -53,7 +53,7 @@ export default async function HubMerchantDetailPage({ params }: { params: Promis
     <HubOwnerActions
       merchantId={merchant.id}
       accountStatus={merchant.accountStatus}
-      stores={merchant.stores.map(store => ({id:store.id,name:store.name,status:store.status}))}
+      stores={merchant.stores.map(store => ({id:store.id,name:store.name,status:store.status,canRestore:store.canRestore}))}
     />
   </main>;
 }
