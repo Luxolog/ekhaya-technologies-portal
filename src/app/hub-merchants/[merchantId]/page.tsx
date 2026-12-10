@@ -4,9 +4,9 @@ import { requirePortalOwner } from "@/lib/auth/owner";
 import { getHubMerchants } from "@/lib/dashboard";
 
 export default async function HubMerchantDetailPage({ params }: { params: Promise<Record<string, string | string[] | undefined>> }) {
-  await requirePortalOwner("hub_merchant_profile", merchantId);
   const routeParams = await params;
   const merchantId = typeof routeParams.merchantId === "string" ? routeParams.merchantId : "";
+  await requirePortalOwner("hub_merchant_profile", merchantId);
   const data = await getHubMerchants();
   const merchant = data?.merchants.find(item => item.id === merchantId);
   if (!merchant) notFound();
