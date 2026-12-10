@@ -57,7 +57,7 @@ Replay protection uses the POS database migration `database/migrations/0011_owne
 
 Price Checker currently uses a server-side, read-only Supabase admin client against the existing `ekhaya-commerce-platform` project. No separate Price Checker owner API endpoint is assumed.
 
-The owner summary reads only source tables present in the inspected Price Checker migrations:
+The core owner summary reads only the Price Checker seller, subscription, marketplace and usage tables. The separate partner overview also reads the live partner and credit tables verified in the connected database:
 
 - `profiles`
 - `subscriptions`
@@ -65,7 +65,7 @@ The owner summary reads only source tables present in the inspected Price Checke
 - `user_daily_usage`
 - `api_usage_ledger`
 
-The service-role key is server-only. Partner programme and referral tables, and separate credit-allocation tables, are not part of the inspected schema; the portal must not report partner or credit-allocation totals until an authoritative source schema is confirmed.
+Partner oversight reads `partner_programs`, `partner_referrals`, `partner_commission_ledger`, `partner_monthly_statements` and `search_credit_allocations`. These tables were confirmed in the live database. However, the checked-in Price Checker migration directory contains only a subset of the 59 migrations recorded in the live database. Restore the missing migration source files before provisioning a fresh Price Checker environment; do not infer that the live schema is reproducible from the checked-in migration folder alone.
 
 Portal variables:
 
