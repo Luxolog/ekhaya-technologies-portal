@@ -41,7 +41,7 @@ The master portal's own platform subscription revenue is distinct from Hub merch
 
 ## Current integration status
 
-The current implementation has live-summary adapters for Price Checker and a signed Hub integration contract. POS, Business Leads and Digital Solutions are registered in the master dashboard but are not yet connected to live data. Their cards must remain visibly marked as requiring integration until their authenticated adapters and acceptance tests are complete.
+Development adapters and owner-only views are being built for Hub, Price Checker and POS. Hub's signed summary, merchant, store and activity endpoints; Price Checker's source-schema summary and paginated seller directory; and POS's signed summary and business directory have development implementations. They must not be described as production-connected until server environment variables are configured, required product-side migrations are applied in the approved environment, and end-to-end source-data tests pass. Business Leads and Digital Solutions remain registered but are not part of this integration milestone.
 
 ## Deployment
 
