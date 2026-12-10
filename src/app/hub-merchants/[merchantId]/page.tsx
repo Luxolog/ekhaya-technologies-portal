@@ -5,7 +5,7 @@ import { getHubMerchants } from "@/lib/dashboard";
 import HubOwnerActions from "./owner-actions";
 
 export default async function HubMerchantDetailPage({ params }: { params: Promise<{ merchantId: string }> }) {
-  await requirePortalOwner();
+  await requirePortalOwner("hub_merchant_profile", (await params).merchantId);
   const { merchantId } = await params;
   const data = await getHubMerchants({merchantId,page:1,pageSize:1});
   const merchant = data?.merchants.find(item => item.id === merchantId);
@@ -24,6 +24,19 @@ export default async function HubMerchantDetailPage({ params }: { params: Promis
       <article className="panel"><div className="metric-label">Products</div><div className="metric-value">{merchant.stores.reduce((sum,store)=>sum+store.productCount,0)}</div></article>
       <article className="panel"><div className="metric-label">Last activity</div><div className="metric-note">{merchant.lastActivityAt?new Date(merchant.lastActivityAt).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"}):"No sign-in recorded"}</div></article>
     </section>
+    <div className="section-head"><h2>Subscription and payment history</h2><span>Provider payloads and transaction secrets are not exposed</span></div>
+    {merchant.subscriptionHistory.length===0?<section className="panel"><p className="notice">No subscription history found.</p></section>:
+      <section style={{display:"grid",gap:14}}>{merchant.subscriptionHistory.map(subscription=><article className="panel" key={subscription.id}>
+        <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
+          <div><h3 style={{margin:"0 0 6px"}}>{subscription.plan} plan</h3><p style={{color:"#8da4bb",margin:0,fontSize:13}}>{subscription.provider??"No provider"} · Started {new Date(subscription.createdAt).toLocaleDateString("en-ZA",{timeZone:"Africa/Johannesburg"})}</p></div>
+          <span>{subscription.status}</span>
+        </div>
+        <p style={{color:"#8da4bb",fontSize:12}}>Period: {subscription.currentPeriodStart?new Date(subscription.currentPeriodStart).toLocaleDateString("en-ZA",{timeZone:"Africa/Johannesburg"}):"—"} to {subscription.currentPeriodEnd?new Date(subscription.currentPeriodEnd).toLocaleDateString("en-ZA",{timeZone:"Africa/Johannesburg"}):"—"} · Cancel at period end: {subscription.cancelAtPeriodEnd?"Yes":"No"}</p>
+        {subscription.payments.length===0?<p className="notice">No payment attempts recorded.</p>:<div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left",fontSize:12}}>
+          <thead><tr>{["Provider","Amount","Status","Date"].map(label=><th key={label} style={{padding:10}}>{label}</th>)}</tr></thead>
+          <tbody>{subscription.payments.map(payment=><tr key={payment.id}><td style={{padding:10}}>{payment.provider}</td><td style={{padding:10}}>{payment.currency} {payment.amount.toFixed(2)}</td><td style={{padding:10}}>{payment.status}</td><td style={{padding:10}}>{new Date(payment.createdAt).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})}</td></tr>)}</tbody>
+        </table></div>}
+      </article>)}</section>}
     <div className="section-head"><h2>Stores and domains</h2><span>Read-only profile</span></div>
     {merchant.stores.length===0?<section className="panel"><p className="notice">This merchant has not created a store yet.</p></section>:
       <section style={{display:"grid",gap:14}}>{merchant.stores.map(store=><article className="panel" key={store.id}>
@@ -35,6 +48,6 @@ export default async function HubMerchantDetailPage({ params }: { params: Promis
           {store.domains.length===0?<p style={{color:"#8da4bb",fontSize:13}}>No custom domains connected.</p>:store.domains.map(domain=><div key={domain.domain} style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:13,flexWrap:"wrap"}}><span>{domain.domain}</span><span style={{color:"#8da4bb"}}>DNS: {domain.verificationStatus} · SSL: {domain.sslStatus}</span></div>)}
         </div>
       </article>)}</section>}
-    <HubOwnerActions merchantId={merchant.id} accountStatus={merchant.accountStatus} stores={merchant.stores.map(store => ({id:store.id,name:store.name,status:store.status,canRestore:false}))} />
+    <HubOwnerActions merchantId={merchant.id} accountStatus={merchant.accountStatus} stores={merchant.stores.map(store => ({id:store.id,name:store.name,status:store.status,canRestore:store.canRestore}))} />
   </main>;
 }
