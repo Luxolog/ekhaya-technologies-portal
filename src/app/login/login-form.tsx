@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/client";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -16,7 +16,7 @@ export default function LoginForm() {
     setError("");
     setBusy(true);
     try {
-      const supabase = await createClient();
+      const supabase = createClient();
       const result = await supabase.auth.signInWithPassword({ email, password });
       if (result.error) {
         setError("Sign-in failed. Check your credentials or contact the portal owner.");
@@ -42,7 +42,7 @@ export default function LoginForm() {
         <input autoComplete="current-password" type="password" required value={password} onChange={e=>setPassword(e.target.value)} style={fieldStyle}/>
       </label>
       {error ? <p role="alert" style={{color:"#ff9d9d",fontSize:13}}>{error}</p> : null}
-      <button disabled={busy} type="submit" style={{border:0,borderRadius:10,padding:"13px 16px",background:"#43d6c5",color:"#07131f",fontWeight:700,cursor:"pointer",opacity:busy?.65:1}}>
+      <button disabled={busy} type="submit" style={{border:0,borderRadius:10,padding:"13px 16px",background:"#43d6c5",color:"#07131f",fontWeight:700,cursor:"pointer",opacity:busy ? 0.65 : 1}}>
         {busy ? "Signing in…" : "Sign in"}
       </button>
       <p style={{color:"#71879b",fontSize:12,lineHeight:1.5}}>Access is limited to owner accounts provisioned by Ekhaya Technologies. There is no public registration.</p>
