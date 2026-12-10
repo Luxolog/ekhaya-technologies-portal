@@ -1,0 +1,39 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requirePortalOwner } from "@/lib/auth/owner";
+import { getHubMerchants } from "@/lib/dashboard";
+
+export default async function HubMerchantDetailPage({ params }: { params: Promise<{ merchantId: string }> }) {
+  await requirePortalOwner();
+  const { merchantId } = await params;
+  const data = await getHubMerchants();
+  const merchant = data?.merchants.find(item => item.id === merchantId);
+  if (!merchant) notFound();
+
+  return <main style={{maxWidth:1180,margin:"32px auto",padding:24,color:"#f5f8fb"}}>
+    <Link href="/hub-merchants" style={{color:"#43d6c5"}}>← Hub merchants</Link>
+    <header style={{margin:"24px 0"}}>
+      <p style={{color:"#43d6c5",letterSpacing:".12em",fontSize:11}}>MERCHANT PROFILE</p>
+      <h1 style={{fontSize:30,margin:"8px 0"}}>{merchant.name}</h1>
+      <p style={{color:"#8da4bb"}}>{merchant.email ?? "No email"} · {merchant.emailVerified?"Email verified":"Email not verified"} · {merchant.accountStatus}</p>
+    </header>
+    <section className="grid">
+      <article className="panel"><div className="metric-label">Plan</div><div className="metric-value" style={{fontSize:22}}>{merchant.plan}</div><div className="metric-note">{merchant.subscriptionStatus}</div></article>
+      <article className="panel"><div className="metric-label">Stores</div><div className="metric-value">{merchant.stores.length}</div></article>
+      <article className="panel"><div className="metric-label">Products</div><div className="metric-value">{merchant.stores.reduce((sum,store)=>sum+store.productCount,0)}</div></article>
+      <article className="panel"><div className="metric-label">Last activity</div><div className="metric-note">{merchant.lastActivityAt?new Date(merchant.lastActivityAt).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"}):"No sign-in recorded"}</div></article>
+    </section>
+    <div className="section-head"><h2>Stores and domains</h2><span>Read-only profile</span></div>
+    {merchant.stores.length===0?<section className="panel"><p className="notice">This merchant has not created a store yet.</p></section>:
+      <section style={{display:"grid",gap:14}}>{merchant.stores.map(store=><article className="panel" key={store.id}>
+        <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
+          <div><h3 style={{margin:"0 0 6px"}}>{store.name}</h3><p style={{color:"#8da4bb",margin:0,fontSize:13}}>{store.slug} · {store.productCount} products</p></div>
+          <span style={{color:store.status==="published"?"#43d6c5":"#e9c27a"}}>{store.status}</span>
+        </div>
+        <div style={{marginTop:14,display:"grid",gap:8}}>
+          {store.domains.length===0?<p style={{color:"#8da4bb",fontSize:13}}>No custom domains connected.</p>:store.domains.map(domain=><div key={domain.domain} style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:13,flexWrap:"wrap"}}><span>{domain.domain}</span><span style={{color:"#8da4bb"}}>DNS: {domain.verificationStatus} · SSL: {domain.sslStatus}</span></div>)}
+        </div>
+      </article>)}</section>}
+    <p style={{color:"#8da4bb",fontSize:12,marginTop:20}}>Owner actions such as suspension, store unpublishing, plan changes and payment interventions are not enabled in this read-only milestone.</p>
+  </main>;
+}
