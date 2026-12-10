@@ -88,7 +88,7 @@ export type HubSummary = {
       expired: number;
       cancelled: number;
     };
-    subscriptionPayments: {
+    subscriptionPayments?: {
       succeededCount: number;
       pendingCount: number;
       failedCount: number;
