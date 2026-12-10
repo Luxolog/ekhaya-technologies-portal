@@ -2,16 +2,18 @@ import Link from "next/link";
 import { requirePortalOwner } from "@/lib/auth/owner";
 import { getHubMerchants } from "@/lib/dashboard";
 
-type SearchParams = Promise<{ q?: string; status?: string; plan?: string; page?: string }>;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function HubMerchantsPage({ searchParams }: { searchParams: SearchParams }) {
   await requirePortalOwner();
   const params = await searchParams;
   const data = await getHubMerchants();
-  const q = (params.q ?? "").trim().toLowerCase();
-  const status = params.status ?? "";
-  const plan = params.plan ?? "";
-  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const qValue = typeof params.q === "string" ? params.q : "";
+  const status = typeof params.status === "string" ? params.status : "";
+  const plan = typeof params.plan === "string" ? params.plan : "";
+  const pageValue = typeof params.page === "string" ? params.page : "1";
+  const q = qValue.trim().toLowerCase();
+  const page = Math.max(1, Number.parseInt(pageValue, 10) || 1);
   const filtered = (data?.merchants ?? []).filter(merchant => {
     const matchesQuery = !q || [merchant.name, merchant.email ?? "", ...merchant.stores.map(store => store.name)]
       .some(value => value.toLowerCase().includes(q));
@@ -48,7 +50,7 @@ export default async function HubMerchantsPage({ searchParams }: { searchParams:
         <article className="panel"><div className="metric-label">Last updated</div><div className="metric-note">{new Date(data.generatedAt).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})}</div></article>
       </section>
       <form method="get" style={{display:"flex",gap:10,flexWrap:"wrap",margin:"22px 0"}}>
-        <input name="q" defaultValue={params.q ?? ""} placeholder="Search merchant, email or store" style={field}/>
+        <input name="q" defaultValue={qValue} placeholder="Search merchant, email or store" style={field}/>
         <select name="status" defaultValue={status} style={field}><option value="">All account statuses</option><option value="active">Active</option><option value="suspended">Suspended</option></select>
         <select name="plan" defaultValue={plan} style={field}><option value="">All plans</option>{["free","growth","business","scale"].map(value=><option key={value} value={value}>{value}</option>)}</select>
         <button type="submit" style={submit}>Apply filters</button>
