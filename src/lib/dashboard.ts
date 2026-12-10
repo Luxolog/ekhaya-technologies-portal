@@ -16,7 +16,7 @@ export type PriceCheckerSummary = {
 };
 
 export async function getPriceCheckerSummary(actorUserId: string): Promise<PriceCheckerSummary | null> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)) return null;
 
   try {
     const admin = createAdminClient();
