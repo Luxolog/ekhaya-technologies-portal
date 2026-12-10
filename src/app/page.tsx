@@ -46,9 +46,9 @@ export default async function DashboardPage() {
         <Link className="nav-item" href="/pos/subscriptions">POS subscriptions</Link>
         <Link className="nav-item" href="/partners">Partners & referrals</Link>
         <div className="nav-label">Group administration</div>
-        <Link className="nav-item" href="#customers">Customers & accounts</Link>
+        <Link className="nav-item" href="/accounts">Customers & accounts</Link>
         <Link className="nav-item" href="#subscriptions">Subscriptions & revenue</Link>
-        <Link className="nav-item" href="/activity">Hub activity centre</Link>
+        <Link className="nav-item" href="/activity">Group activity centre</Link>
         <Link className="nav-item" href="#security">Security & access</Link>
         <div className="sidebar-foot">One master portal. Every Ekhaya product. Independent product data with central oversight.</div>
       </aside>
