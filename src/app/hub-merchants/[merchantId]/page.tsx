@@ -6,7 +6,7 @@ import { getHubMerchants } from "@/lib/dashboard";
 export default async function HubMerchantDetailPage({ params }: { params: Promise<{ merchantId: string }> }) {
   await requirePortalOwner();
   const { merchantId } = await params;
-  const data = await getHubMerchants();
+  const data = await getHubMerchants({merchantId,page:1,pageSize:1});
   const merchant = data?.merchants.find(item => item.id === merchantId);
   if (!merchant) notFound();
 
