@@ -1,63 +1,82 @@
 # Product Integration Contracts
 
-These are proposed contracts, not deployed endpoints. Implement each endpoint inside its owning product only after a separate review.
+This document records the development integration contracts verified in the Hub, POS and Owner Portal repositories. A passing code test does not prove that production environment variables, secrets, or database migrations are configured.
 
-## Authentication
+## Shared authentication contract
 
-Server-to-server requests use a product-specific credential stored only in portal server environment variables and rotated independently. Prefer signed requests with timestamp, nonce and narrow audience/scope. Reject expired timestamps, replayed nonces and incorrect audiences.
+Hub and POS owner endpoints are read-only server-to-server GET routes. The portal stores each shared secret only in server environment variables:
 
-## Ekhaya Hub summary
+- Portal → Hub: `EKHAYA_HUB_INTEGRATION_SECRET`; Hub source: `EKHAYA_OWNER_PORTAL_API_SECRET`.
+- Portal → POS: `EKHAYA_POS_INTEGRATION_SECRET`; POS source: `EKHAYA_OWNER_PORTAL_API_SECRET`.
 
-Proposed endpoint: `GET /api/platform/owner-summary/v1`
+The value configured on each side must match. Requests include:
 
-Proposed response:
-```json
-{
-  "product": "ekhaya-hub",
-  "generatedAt": "ISO-8601 timestamp",
-  "health": "healthy | degraded",
-  "summary": {
-    "merchantCount": 0,
-    "publishedStoreCount": 0,
-    "subscriptionCounts": {
-      "active": 0,
-      "trial": 0,
-      "pastDue": 0
-    }
-  }
-}
-```
+- `x-ekhaya-timestamp`: Unix timestamp in seconds.
+- `x-ekhaya-nonce`: unique request nonce.
+- `x-ekhaya-signature`: HMAC-SHA256 hex digest.
 
-Only aggregate counts and operational status. No merchant personal details, store customer records, orders, payment methods or secrets.
+The signed message is `timestamp.nonce.GET.path` for requests without query parameters and `timestamp.nonce.GET.path?query` when query parameters are present. Endpoints reject timestamps outside a five-minute window, validate the signature, and persist nonces to prevent replay. Nonces expire after five minutes. Credentials must never use a `NEXT_PUBLIC_` variable.
 
-## Price Checker summary
+## Ekhaya Hub
 
-Proposed endpoint: `GET /api/platform/owner-summary/v1`
+Development routes in `Luxolog/Ekhaya-ecommerce-`:
 
-Proposed response:
-```json
-{
-  "product": "ekhaya-price-checker",
-  "generatedAt": "ISO-8601 timestamp",
-  "health": "healthy | degraded",
-  "summary": {
-    "subscriberCount": 0,
-    "activeSubscriptionCount": 0,
-    "dailySearchCount": 0,
-    "monthlySearchCount": 0,
-    "remainingCreditTotal": 0
-  }
-}
-```
+- `GET /api/platform/owner-summary/v1` — aggregate merchant, store, product, subscription and payment-summary metrics.
+- `GET /api/platform/owner-merchants/v1` — paginated merchant directory with associated stores and subscription context.
+- `GET /api/platform/owner-stores/v1` — paginated store directory with product counts and domain status.
+- `GET /api/platform/owner-activity/v1` — paginated, filterable activity events and aggregate activity metrics.
 
-Only aggregate counts. No seller personal details, search terms, supplier data or payment records.
+Portal server variables:
 
-## Common requirements
+- `EKHAYA_HUB_SUMMARY_URL`
+- `EKHAYA_HUB_MERCHANTS_URL`
+- `EKHAYA_HUB_STORES_URL`
+- `EKHAYA_HUB_ACTIVITY_URL`
+- `EKHAYA_HUB_INTEGRATION_SECRET`
 
-- Validate caller authentication and scope.
-- Apply rate limits.
-- Return no secrets or personal data.
-- Include generated timestamp and schema version.
-- Use structured error responses.
-- Treat portal requests as read-only.
-- Do not implement these endpoints by exposing Supabase service-role credentials to the portal.
+Only authorized owner summaries and the explicitly scoped directory/activity fields are returned. No Hub customer payment details or secrets are exposed to the browser.
+
+## Ekhaya POS
+
+Development routes in `Luxolog/Ekhaya-POS`:
+
+- `GET /api/platform/owner-summary/v1` — aggregate business, product, stock, paid-sale and subscription metrics.
+- `GET /api/platform/owner-businesses/v1` — paginated business directory with owner and aggregate sales context.
+
+Portal server variables:
+
+- `EKHAYA_POS_SUMMARY_URL`
+- `EKHAYA_POS_BUSINESSES_URL`
+- `EKHAYA_POS_INTEGRATION_SECRET`
+
+Replay protection uses the POS database migration `database/migrations/0011_owner_portal_api_nonces.sql`. POS sale totals are merchant-recorded customer sales; they are not Ekhaya Technologies subscription revenue and must not be combined with platform subscription income.
+
+## Ekhaya Price Checker
+
+Price Checker currently uses a server-side, read-only Supabase admin client against the existing `ekhaya-commerce-platform` project. No separate Price Checker owner API endpoint is assumed.
+
+The owner summary reads only source tables present in the inspected Price Checker migrations:
+
+- `profiles`
+- `subscriptions`
+- `marketplace_connections`
+- `user_daily_usage`
+- `api_usage_ledger`
+
+The service-role key is server-only. Partner programme and referral tables, and separate credit-allocation tables, are not part of the inspected schema; the portal must not report partner or credit-allocation totals until an authoritative source schema is confirmed.
+
+Portal variables:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+
+The portal's own records remain isolated in the `owner_portal` schema of this project.
+
+## Data boundaries and release criteria
+
+- Product systems remain the source of truth for their users, merchants, businesses, transactions, subscriptions and payments.
+- The portal is read-only against Hub and POS. It does not merge independent transaction or payment ledgers.
+- Account linking requires proof of control of both accounts; matching email addresses alone is insufficient.
+- Production-connected status requires configured production URLs and secrets, verified applied migrations in the target databases, and end-to-end requests against real source data.
+- CI success proves only the checks executed by that workflow. It does not establish production connectivity, production migration state, or deployment readiness.
