@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requirePortalOwner } from "@/lib/auth/owner";
-import { getHubSummary, getPriceCheckerSummary, getPosSummary } from "@/lib/dashboard";
+import { getHubSummary, getPosSummary } from "@/lib/dashboard";
+import { getPriceCheckerSummary } from "@/lib/price-checker-summary";
 import LogoutButton from "./logout-button";
 
 const platforms = [
@@ -66,10 +67,10 @@ export default async function DashboardPage() {
         <div className="section-head"><h2>Group overview</h2><span>Only verified source data is shown</span></div>
         <section className="grid" aria-label="Group overview metrics">
           <Metric label="Products in master register" value={activeModules} note="Including products awaiting integration" />
-          <Metric label="Connected data sources" value={connectedCount} note="Hub and Price Checker summaries" />
+          <Metric label="Connected data sources" value={connectedCount} note="Hub, POS and Price Checker source checks" />
           <Metric label="Price Checker sellers" value={priceChecker?.sellerAccounts ?? "—"} note={priceChecker ? `${priceChecker.activeSellerAccounts} active accounts` : "Live connection unavailable"} />
-          <Metric label="Price Checker partners" value={priceChecker?.partners ?? "—"} note={priceChecker ? `${priceChecker.activePartners} active partners` : "Live connection unavailable"} />
-          <Metric label="Price Checker credits available" value={priceChecker?.creditsAvailable ?? "—"} note={priceChecker ? `${priceChecker.creditsConsumed} credits consumed` : "Live connection unavailable"} />
+          <Metric label="Price Checker subscriptions" value={priceChecker?.subscriptions ?? "—"} note={priceChecker ? `${priceChecker.activeSubscriptions} active subscriptions` : "Live connection unavailable"} />
+          <Metric label="Price Checker API requests today" value={priceChecker?.usageRequestsToday ?? "—"} note={priceChecker ? `${priceChecker.creditsChargedToday} credits charged today` : "Live connection unavailable"} />
           <Metric label="Hub merchants" value={hub?.summary.merchantCount ?? "—"} note={hub ? `${hub.summary.storeCount} stores registered` : "Signed Hub connection not configured"} />
           <Metric label="POS businesses" value={pos?.summary.businessCount ?? "—"} note={pos ? `${pos.summary.activeBusinessCount} active businesses` : "Signed POS connection not configured"} />
           <Metric label="POS sales today" value={pos ? `R${Number(pos.summary.salesToday).toLocaleString("en-ZA",{minimumFractionDigits:2,maximumFractionDigits:2})}` : "—"} note={pos ? `${pos.summary.transactionsToday} paid transactions` : "POS data unavailable"} />
