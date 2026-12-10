@@ -80,6 +80,16 @@ export type HubSummary = {
   health: "healthy" | "degraded";
   summary: {
     merchantCount: number;
+    verifiedMerchantCount: number;
+    unverifiedMerchantCount: number;
+    activeMerchantCount: number;
+    suspendedMerchantCount: number;
+    subscriptionPayments: {
+      succeededCount: number;
+      pendingCount: number;
+      failedCount: number;
+      confirmedRevenueZar: number;
+    };
     registrationsToday: number;
     storeCount: number;
     publishedStoreCount: number;
