@@ -5,7 +5,7 @@ import LogoutButton from "./logout-button";
 const platforms = [
   { key: "hub", name: "Ekhaya Hub", description: "Online stores, merchants, products and subscriptions.", href: "/hub-merchants", area: "Commerce" },
   { key: "pos", name: "Ekhaya POS", description: "Merchant businesses, recorded sales, products, stock and subscriptions.", href: "/pos", area: "Commerce" },
-  { key: "price-checker", name: "Ekhaya Price Checker", description: "Marketplace sellers, searches, credits and usage.", href: "/sellers", area: "Intelligence" },
+  { key: "price-checker", name: "Ekhaya Price Checker", description: "Marketplace sellers, searches, credits and usage.", href: "/price-checker", area: "Intelligence" },
   { key: "business-leads", name: "Ekhaya Business Leads", description: "Lead inventory, allocations, subscriptions and payments.", href: null, area: "Growth" },
   { key: "digital-solutions", name: "Digital Solutions", description: "Client projects, service delivery, support and renewals.", href: null, area: "Services" },
   { key: "future", name: "Future Ekhaya Products", description: "Register and connect new products through the master portal.", href: null, area: "Platform" },
@@ -31,8 +31,8 @@ export default async function DashboardPage() {
         <div className="nav-label">Master workspace</div>
         <a className="nav-item active" href="/">Overview</a>
         <a className="nav-item" href="#platforms">All platforms</a>
-        <a className="nav-item" href="/hub-merchants">Hub merchants</a>
-        <a className="nav-item" href="/sellers">Price Checker sellers</a>
+        <a className="nav-item" href="/hub">Hub overview</a>\n        <a className="nav-item" href="/hub-merchants">Hub merchants</a>
+        <a className="nav-item" href="/price-checker">Price Checker overview</a>\n        <a className="nav-item" href="/sellers">Price Checker sellers</a>\n        <a className="nav-item" href="/price-checker/usage">Price Checker usage</a>
         <a className="nav-item" href="/partners">Partners & referrals</a>
         <div className="nav-label">Group administration</div>
         <a className="nav-item" href="#customers">Customers & accounts</a>
