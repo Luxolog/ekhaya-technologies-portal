@@ -39,7 +39,7 @@ export default async function HubMerchantsPage({ searchParams }: { searchParams:
     <header style={{margin:"24px 0"}}>
       <p style={{color:"#43d6c5",letterSpacing:".12em",fontSize:11}}>EKHAYA HUB</p>
       <h1 style={{fontSize:30,margin:"8px 0"}}>Hub merchants</h1>
-      <p style={{color:"#8da4bb"}}>Merchant and store oversight from Hub's source-of-truth database. This view is read-only.</p>
+      <p style={{color:"#8da4bb"}}>Merchant and store oversight from Hub&apos;s source-of-truth database. This view is read-only.</p>
     </header>
     {!data ? <section className="panel"><p className="notice">Hub merchant records are unavailable. Check the signed Hub integration and its server-only credentials.</p></section> :
     <>
