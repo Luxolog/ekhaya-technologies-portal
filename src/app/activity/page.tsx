@@ -4,7 +4,6 @@ import { getGroupActivity } from "@/lib/group-activity";
 
 const sourceNames = {
   hub: "Ekhaya Hub",
-  pos: "Ekhaya POS",
   priceChecker: "Price Checker",
   ownerPortal: "Owner Portal",
 } as const;
@@ -14,7 +13,6 @@ export default async function ActivityPage() {
   const data = await getGroupActivity();
   const sourceRows = [
     { key: "hub", label: sourceNames.hub, connected: data.sources.hub, count: data.sourceCounts.hub },
-    { key: "pos", label: sourceNames.pos, connected: data.sources.pos, count: data.sourceCounts.pos },
     { key: "priceChecker", label: sourceNames.priceChecker, connected: data.sources.priceChecker, count: data.sourceCounts.priceChecker },
     { key: "ownerPortal", label: sourceNames.ownerPortal, connected: data.sources.ownerPortal, count: data.sourceCounts.ownerPortal },
   ];
@@ -47,7 +45,7 @@ export default async function ActivityPage() {
       <table style={{width:"100%",borderCollapse:"collapse",textAlign:"left",fontSize:13}}>
         <thead><tr>{["Source","Activity","Category","Target","Outcome","Date and time"].map(label=><th key={label} style={th}>{label}</th>)}</tr></thead>
         <tbody>{data.events.map(event=><tr key={event.id}>
-          <td style={td}>{event.source === "ekhaya-hub" ? "Hub" : event.source === "ekhaya-pos" ? "POS" : event.source === "price-checker" ? "Price Checker" : "Owner Portal"}</td>
+          <td style={td}>{event.source === "ekhaya-hub" ? "Hub" : event.source === "price-checker" ? "Price Checker" : "Owner Portal"}</td>
           <td style={td}><strong>{event.description}</strong><div style={{color:"#8da4bb",fontSize:11}}>{event.event_type}</div></td>
           <td style={td}>{event.category}</td>
           <td style={td}>{event.target_name ?? event.target_type}{event.target_id ? <div style={{color:"#8da4bb",fontSize:11}}>{event.target_id}</div> : null}</td>
