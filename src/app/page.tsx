@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requirePortalOwner } from "@/lib/auth/owner";
-import { getHubSummary, getPosSummary } from "@/lib/dashboard";
+import { getHubSummary } from "@/lib/dashboard";
+import { getGroupActivity } from "@/lib/group-activity";
 import { getPriceCheckerSummary } from "@/lib/price-checker-summary";
 import LogoutButton from "./logout-button";
 
@@ -19,8 +20,8 @@ function Metric({ label, value, note }: { label: string; value: string | number;
 
 export default async function DashboardPage() {
   const { user } = await requirePortalOwner();
-  const [priceChecker, hub, pos] = await Promise.all([getPriceCheckerSummary(user.id), getHubSummary(), getPosSummary()]);
-  const connectedCount = Number(Boolean(priceChecker)) + Number(Boolean(hub)) + Number(Boolean(pos));
+  const [priceChecker, hub, activity] = await Promise.all([getPriceCheckerSummary(user.id), getHubSummary(), getGroupActivity()]);
+  const connectedCount = Number(Boolean(priceChecker)) + Number(Boolean(hub));
   const activeModules = platforms.length;
 
   return (
@@ -40,10 +41,6 @@ export default async function DashboardPage() {
         <Link className="nav-item" href="/price-checker">Price Checker overview</Link>
         <Link className="nav-item" href="/sellers">Price Checker sellers</Link>
         <Link className="nav-item" href="/price-checker/usage">Price Checker usage</Link>
-        <Link className="nav-item" href="/pos">POS overview</Link>
-        <Link className="nav-item" href="/pos/businesses">POS businesses</Link>
-        <Link className="nav-item" href="/pos/sales">POS sales</Link>
-        <Link className="nav-item" href="/pos/subscriptions">POS subscriptions</Link>
         <Link className="nav-item" href="/partners">Partners & referrals</Link>
         <Link className="nav-item" href="/audit-log">Audit log</Link>
         <div className="nav-label">Group administration</div>
@@ -68,28 +65,31 @@ export default async function DashboardPage() {
         <div className="section-head"><h2>Group overview</h2><span>Only verified source data is shown</span></div>
         <section className="grid" aria-label="Group overview metrics">
           <Metric label="Products in master register" value={activeModules} note="Including products awaiting integration" />
-          <Metric label="Connected data sources" value={connectedCount} note="Hub, POS and Price Checker source checks" />
+          <Metric label="Connected data sources" value={connectedCount} note="Hub and Price Checker source checks only" />
           <Metric label="Price Checker sellers" value={priceChecker?.sellerAccounts ?? "—"} note={priceChecker ? `${priceChecker.activeSellerAccounts} active accounts` : "Live connection unavailable"} />
           <Metric label="Price Checker subscriptions" value={priceChecker?.subscriptions ?? "—"} note={priceChecker ? `${priceChecker.activeSubscriptions} active subscriptions` : "Live connection unavailable"} />
           <Metric label="Price Checker API requests today" value={priceChecker?.usageRequestsToday ?? "—"} note={priceChecker ? "Exact count from the API usage ledger" : "Live connection unavailable"} />
           <Metric label="Hub merchants" value={hub?.summary.merchantCount ?? "—"} note={hub ? `${hub.summary.storeCount} stores registered` : "Signed Hub connection not configured"} />
           <Metric label="Hub subscription revenue" value={hub?.summary.subscriptionPayments ? `R${Number(hub.summary.subscriptionPayments.confirmedRevenueZar).toLocaleString("en-ZA",{minimumFractionDigits:2,maximumFractionDigits:2})}` : "—"} note={hub?.summary.subscriptionPayments ? "Confirmed Hub subscription payments only; not POS merchant sales" : "Hub payment summary unavailable"} />
           <Metric label="Hub subscription payments" value={hub?.summary.subscriptionPayments?.succeededCount ?? "—"} note={hub?.summary.subscriptionPayments ? `${hub.summary.subscriptionPayments.pendingCount} pending · ${hub.summary.subscriptionPayments.failedCount} failed` : "Hub payment summary unavailable"} />
-          <Metric label="POS businesses" value={pos?.summary.businessCount ?? "—"} note={pos ? `${pos.summary.activeBusinessCount} active businesses` : "Signed POS connection not configured"} />
-          <Metric label="POS active subscriptions" value={pos?.summary.activeSubscriptions ?? "—"} note={pos ? `${pos.summary.pastDueSubscriptions} past due` : "Signed POS connection not configured"} />
-          <Metric label="POS sales today" value={pos ? `R${Number(pos.summary.salesToday).toLocaleString("en-ZA",{minimumFractionDigits:2,maximumFractionDigits:2})}` : "—"} note={pos ? `${pos.summary.transactionsToday} paid transactions` : "POS data unavailable"} />
         </section>
 
-        <div className="section-head" id="platforms"><h2>All Ekhaya platforms</h2><span>Master product register</span></div>
+        <div className="section-head" id="platforms"><h2>Platforms in this release</h2><span>Hub and Price Checker only · POS deferred</span></div>
         <section className="platform-grid">
           {platforms.map((platform) => {
-            const connected = platform.key === "hub" ? Boolean(hub) : platform.key === "price-checker" ? Boolean(priceChecker) : platform.key === "pos" ? Boolean(pos) : false;
+            const connected = platform.key === "hub" ? Boolean(hub) : platform.key === "price-checker" ? Boolean(priceChecker) : false;
             return <article className="panel platform-card" key={platform.key}>
               <div className="platform-heading"><span className="platform-icon">{platform.name.split(" ").map(word => word[0]).slice(0, 2).join("")}</span><span className={connected ? "status status-live" : "status"}>{connected ? "Connected · data available" : "Integration required"}</span></div>
               <div><div className="platform-area">{platform.area}</div><h3>{platform.name}</h3><p>{platform.description}</p></div>
               <div className="product-foot">{platform.href ? <Link href={platform.href}>Open administration →</Link> : <span>Master module reserved</span>}<span>{connected ? "Live summary" : "Not reporting"}</span></div>
             </article>;
           })}
+        </section>
+
+        <div className="section-head"><h2>Recent platform activity</h2><span>Hub and Price Checker · latest 30 days</span></div>
+        <section className="panel" style={{marginBottom:22,overflowX:"auto"}}>
+          {!activity.events.length ? <p className="notice">No recent events are available, or one or both activity sources are not connected. Check the Group Activity Centre for source health.</p> : <table style={{width:"100%",borderCollapse:"collapse",textAlign:"left",fontSize:13}}><thead><tr>{["Source","Activity","Outcome","When"].map(x=><th key={x} style={{padding:"12px 10px",borderBottom:"1px solid #294257",color:"#8da4bb",fontWeight:600}}>{x}</th>)}</tr></thead><tbody>{activity.events.slice(0,6).map(event=><tr key={event.id}><td style={{padding:"12px 10px",borderBottom:"1px solid #1b3043"}}>{event.source==="ekhaya-hub"?"Hub":event.source==="price-checker"?"Price Checker":"Owner Portal"}</td><td style={{padding:"12px 10px",borderBottom:"1px solid #1b3043"}}>{event.description}</td><td style={{padding:"12px 10px",borderBottom:"1px solid #1b3043"}}>{event.outcome}</td><td style={{padding:"12px 10px",borderBottom:"1px solid #1b3043"}}>{new Date(event.created_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})}</td></tr>)}</tbody></table>}
+          <p style={{marginTop:12}}><Link href="/activity">Open full activity centre →</Link></p>
         </section>
 
         <div className="section-head"><h2>Operational administration</h2><span>Group-wide capabilities</span></div>
