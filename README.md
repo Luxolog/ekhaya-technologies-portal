@@ -41,7 +41,7 @@ The master portal's own platform subscription revenue is distinct from Hub merch
 
 ## Current integration status
 
-Development adapters and owner-only views are being built for Hub, Price Checker and POS. Hub's signed summary, merchant, store and activity endpoints; Price Checker's source-schema summary and paginated seller directory; and POS's signed summary and business directory have development implementations. They must not be described as production-connected until server environment variables are configured, required product-side migrations are applied in the approved environment, and end-to-end source-data tests pass. Business Leads and Digital Solutions remain registered but are not part of this integration milestone.
+This release is limited to Ekhaya Hub and Ekhaya Price Checker. The portal includes Hub signed summary, merchant, store and activity adapters, plus Price Checker source-schema summaries, seller directory, partner/referral oversight and usage activity. These connections must not be described as live until the portal project has its server environment variables configured and end-to-end source-data tests pass. The Owner Portal Vercel project currently has no environment variables or deployments, so a preview deployment cannot yet demonstrate live source data. POS is explicitly deferred and must not be included in this release. Business Leads and Digital Solutions remain registered but are not part of this integration milestone.
 
 ## Deployment
 
