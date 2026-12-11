@@ -7,7 +7,6 @@ import LogoutButton from "./logout-button";
 
 const platforms = [
   { key: "hub", name: "Ekhaya Hub", description: "Online stores, merchants, products and subscriptions.", href: "/hub-merchants", area: "Commerce" },
-  { key: "pos", name: "Ekhaya POS", description: "Merchant businesses, recorded sales, products, stock and subscriptions.", href: "/pos", area: "Commerce" },
   { key: "price-checker", name: "Ekhaya Price Checker", description: "Marketplace sellers, searches, credits and usage.", href: "/price-checker", area: "Intelligence" },
   { key: "business-leads", name: "Ekhaya Business Leads", description: "Lead inventory, allocations, subscriptions and payments.", href: null, area: "Growth" },
   { key: "digital-solutions", name: "Digital Solutions", description: "Client projects, service delivery, support and renewals.", href: null, area: "Services" },
@@ -70,7 +69,7 @@ export default async function DashboardPage() {
           <Metric label="Price Checker subscriptions" value={priceChecker?.subscriptions ?? "—"} note={priceChecker ? `${priceChecker.activeSubscriptions} active subscriptions` : "Live connection unavailable"} />
           <Metric label="Price Checker API requests today" value={priceChecker?.usageRequestsToday ?? "—"} note={priceChecker ? "Exact count from the API usage ledger" : "Live connection unavailable"} />
           <Metric label="Hub merchants" value={hub?.summary.merchantCount ?? "—"} note={hub ? `${hub.summary.storeCount} stores registered` : "Signed Hub connection not configured"} />
-          <Metric label="Hub subscription revenue" value={hub?.summary.subscriptionPayments ? `R${Number(hub.summary.subscriptionPayments.confirmedRevenueZar).toLocaleString("en-ZA",{minimumFractionDigits:2,maximumFractionDigits:2})}` : "—"} note={hub?.summary.subscriptionPayments ? "Confirmed Hub subscription payments only; not POS merchant sales" : "Hub payment summary unavailable"} />
+          <Metric label="Hub subscription revenue" value={hub?.summary.subscriptionPayments ? `R${Number(hub.summary.subscriptionPayments.confirmedRevenueZar).toLocaleString("en-ZA",{minimumFractionDigits:2,maximumFractionDigits:2})}` : "—"} note={hub?.summary.subscriptionPayments ? "Confirmed Hub subscription payments only; excludes merchant sales" : "Hub payment summary unavailable"} />
           <Metric label="Hub subscription payments" value={hub?.summary.subscriptionPayments?.succeededCount ?? "—"} note={hub?.summary.subscriptionPayments ? `${hub.summary.subscriptionPayments.pendingCount} pending · ${hub.summary.subscriptionPayments.failedCount} failed` : "Hub payment summary unavailable"} />
         </section>
 
