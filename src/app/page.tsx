@@ -5,6 +5,7 @@ import { getPriceCheckerSummary } from "@/lib/price-checker-summary";
 import LogoutButton from "./logout-button";
 
 const platforms = [
+  { key: "elevate", name: "Ekhaya Elevate", description: "Prospect CRM, website audits and verified merchant handoff.", href: "/elevate-conversions", area: "Growth" },
   { key: "hub", name: "Ekhaya Hub", description: "Online stores, merchants, products and subscriptions.", href: "/hub-merchants", area: "Commerce" },
   { key: "pos", name: "Ekhaya POS", description: "Merchant businesses, recorded sales, products, stock and subscriptions.", href: "/pos", area: "Commerce" },
   { key: "price-checker", name: "Ekhaya Price Checker", description: "Marketplace sellers, searches, credits and usage.", href: "/price-checker", area: "Intelligence" },
@@ -33,6 +34,7 @@ export default async function DashboardPage() {
         <div className="nav-label">Master workspace</div>
         <Link className="nav-item active" href="/">Overview</Link>
         <Link className="nav-item" href="#platforms">All platforms</Link>
+        <Link className="nav-item" href="/elevate-conversions">Elevate prospect conversion</Link>
         <Link className="nav-item" href="/hub">Hub overview</Link>
         <Link className="nav-item" href="/hub-merchants">Hub merchants</Link>
         <Link className="nav-item" href="/hub/stores">Hub stores</Link>
