@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -12,7 +12,8 @@ function sign(secret: string, value: string) {
 function validOwner(userId: string, role?: string, status?: string) {
   return Boolean(userId && role === "owner" && status === "active");
 }
-async function ownerSession() {
+type OwnerSession = { user?: { id: string }; response?: NextResponse };
+async function ownerSession(): Promise<OwnerSession> {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return { response: NextResponse.json({ error: "Sign in is required." }, { status: 401 }) };
