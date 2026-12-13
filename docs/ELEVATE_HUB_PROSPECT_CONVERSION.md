@@ -8,10 +8,14 @@ This document defines the owner-side handoff boundary. It does not authorize pro
 - The portal, not the Elevate browser session, is the authority for initiating a Hub-side owner action.
 - Never accept a merchant user ID, email verification flag, plan, subscription state or store ID as authoritative from the browser.
 
-## Hub intake
-- Endpoint: `POST /api/integrations/elevate/prospects` on the Hub origin.
-- Environment: `EKHAYA_HUB_OWNER_ACTIONS_URL` remains for the existing owner actions; configure a separate `EKHAYA_HUB_ELEVATE_PROSPECTS_URL` for this intake.
-- Shared secret: existing server-only `EKHAYA_HUB_INTEGRATION_SECRET`.
+## Owner-authorized conversion handoff
+- Browser endpoint: `POST /api/owner/elevate-conversions` on the Owner Portal. It verifies the existing active owner profile and accepts only a prospect ID.
+- Elevate assertion endpoint: `GET /api/integrations/owner/prospects?id=<uuid>` on Elevate. It returns the prospect's owner ID and business details only after a server-to-server HMAC signature is verified.
+- Hub intake endpoint: `POST /api/integrations/elevate/prospects` on the Hub origin.
+- Portal server environment: `EKHAYA_ELEVATE_PROSPECT_LOOKUP_URL`, `EKHAYA_ELEVATE_OWNER_INTEGRATION_SECRET`, `EKHAYA_HUB_ELEVATE_INTAKE_URL`, and existing `EKHAYA_HUB_INTEGRATION_SECRET`.
+- Elevate server environment: `EKHAYA_ELEVATE_OWNER_INTEGRATION_SECRET`.
+- Hub server environment: existing `EKHAYA_HUB_INTEGRATION_SECRET` and `SUPABASE_SECRET_KEY`.
+- Keep the Elevate owner-integration secret separate from the Hub integration secret; never expose either to browser code.
 - Canonical signature: `timestamp.nonce.POST.pathname.sha256(rawBody)`, HMAC-SHA256 hex in `x-ekhaya-signature`; timestamp and nonce in their respective headers.
 - Hub enforces a five-minute timestamp window and rejects reused nonces.
 
@@ -31,13 +35,14 @@ This document defines the owner-side handoff boundary. It does not authorize pro
 ```
 
 ## Workflow states
-Hub currently records intake only. It does not yet invite users, match identities, create stores or change subscriptions. Next implementation stages:
-1. Resolve an existing Hub identity through a complete, trusted auth lookup; never match on a client assertion.
-2. If no identity exists, initiate the Hub's existing signup/invitation flow without setting a password or marking email verified.
-3. Require email verification and a valid active/trialing Hub subscription before store creation.
-4. Enforce the current plan's store quota in a server-side database function.
-5. Provision a draft store and owner membership atomically inside Hub; record the resulting store ID.
-6. Reconcile cross-database outcomes using idempotent state transitions; Neon and Supabase cannot share one transaction.
+The Owner Portal now verifies its owner session, retrieves the prospect through the signed Elevate assertion endpoint, and submits the verified source owner ID plus prospect data to Hub. Hub records intake idempotently. A service-role-only Hub RPC has also been added to atomically create a draft store and owner membership after checking email verification, active/trialing subscription, and the current plan's store quota. The RPC is not yet wired to the intake endpoint.
+
+Remaining implementation stages:
+1. Resolve existing Hub identity through a complete, trusted auth lookup; never match on a client assertion. Unknown identities must remain awaiting signup.
+2. Connect the Hub intake record to the provisioning RPC only after a verified Hub identity is resolved.
+3. Initiate the existing Hub signup/invitation flow for new users without setting a password or marking email verified.
+4. Add conversion status retrieval and owner-facing status/actions; reflect successful conversion back into Elevate CRM.
+5. Reconcile cross-database outcomes using idempotent state transitions; Neon and Supabase cannot share one transaction.
 
 ## Security / acceptance
 - Do not log secrets, raw auth tokens or full payment payloads.
