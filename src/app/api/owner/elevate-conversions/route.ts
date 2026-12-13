@@ -18,6 +18,47 @@ function signatureMatches(expected: string, supplied: string) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+
+export async function GET(request: Request) {
+  const origin = request.headers.get("origin");
+  try {
+    if (!origin || new URL(origin).origin !== new URL(request.url).origin) {
+      return NextResponse.json({ error: "A same-origin owner request is required." }, { status: 403 });
+    }
+  } catch {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return NextResponse.json({ error: "Sign in is required." }, { status: 401 });
+  const admin = createAdminClient();
+  const { data: profile, error: ownerError } = await admin.from("portal_owner_profile")
+    .select("role,status").eq("user_id", user.id).maybeSingle();
+  if (ownerError || profile?.role !== "owner" || profile.status !== "active") {
+    return NextResponse.json({ error: "Owner authorization is required." }, { status: 403 });
+  }
+  const endpoint = process.env.EKHAYA_ELEVATE_PROSPECT_LOOKUP_URL;
+  const secret = process.env.EKHAYA_ELEVATE_OWNER_INTEGRATION_SECRET;
+  if (!endpoint || !secret) return NextResponse.json({ error: "Elevate prospect integration is not configured." }, { status: 503 });
+  try {
+    const url = new URL(endpoint);
+    url.searchParams.set("list", "1");
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+    const nonce = randomUUID();
+    const signature = sign(secret, `${timestamp}.${nonce}.GET.${url.pathname}${url.search}`);
+    const response = await fetch(url, {
+      headers: { "x-ekhaya-timestamp": timestamp, "x-ekhaya-nonce": nonce, "x-ekhaya-signature": signature },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    const result = await response.json().catch(() => ({})) as { success?: boolean; prospects?: Record<string, unknown>[]; error?: string };
+    if (!response.ok || result.success !== true) return NextResponse.json({ error: result.error ?? "Unable to load Elevate prospects." }, { status: 502 });
+    return NextResponse.json({ prospects: result.prospects ?? [] }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Elevate prospect service could not be reached." }, { status: 502 });
+  }
+}
+
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   try {
