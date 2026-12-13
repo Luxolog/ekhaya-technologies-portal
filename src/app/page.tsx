@@ -35,6 +35,7 @@ export default async function DashboardPage() {
         <Link className="nav-item active" href="/">Overview</Link>
         <Link className="nav-item" href="#platforms">All platforms</Link>
         <Link className="nav-item" href="/elevate-conversions">Elevate prospect conversion</Link>
+        <Link className="nav-item" href="/elevate-subscriptions">Elevate subscriptions & access</Link>
         <Link className="nav-item" href="/hub">Hub overview</Link>
         <Link className="nav-item" href="/hub-merchants">Hub merchants</Link>
         <Link className="nav-item" href="/hub/stores">Hub stores</Link>
