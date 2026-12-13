@@ -34,7 +34,7 @@ export default function ElevateConversionsClient() {
       const d=await r.json();
       if(!r.ok) throw new Error(d.error||"Conversion request failed.");
       if(d.conversion) setResults(prev=>({...prev,[id]:d.conversion}));
-      setNotice("Prospect handed to Hub. Current state: "+(d.conversion?.status||"received")+".");
+      setNotice("Prospect handed to Hub. Current state: "+(d.conversion?.status||"received")+"."+(d.crmSync==="pending_retry"?" Hub store is safe; Elevate CRM stage update will retry when you submit this handoff again.":d.crmSync==="synced"?" Elevate CRM updated to Converted.":""));
     } catch(e) { setError(e instanceof Error?e.message:"Conversion request failed."); }
     finally { setBusy(""); }
   }
