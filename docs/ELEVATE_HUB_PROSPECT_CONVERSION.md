@@ -67,3 +67,20 @@ Conversion is deliberately gated by the existing Hub account and billing lifecyc
 - Eligible verified account: Hub creates a draft store and owner membership atomically.
 
 No password is generated, no email is marked verified, no subscription is created, and no store is published by this integration.
+
+
+## CRM completion callback
+
+When Hub confirms a store was provisioned, the Owner Portal sends a second signed server-to-server callback to Elevate. Elevate verifies the shared integration signature and confirms both the prospect ID and original Elevate owner ID before changing the prospect pipeline stage to `converted`.
+
+If Hub provisioning succeeds but the Elevate callback is unavailable, the conversion remains successful in Hub and the portal records `crmSync: pending_retry`. Pressing **Send to Hub** again is idempotent: Hub returns the already-provisioned store and the portal retries the CRM stage callback. The Hub store ID is never accepted from browser input; it comes from the signed Hub response.
+
+## Production configuration
+
+Set these server-only variables in the respective hosting projects before release:
+
+- Elevate: `EKHAYA_ELEVATE_OWNER_INTEGRATION_SECRET`
+- Hub: `EKHAYA_HUB_INTEGRATION_SECRET`
+- Owner Portal: `EKHAYA_ELEVATE_PROSPECT_LOOKUP_URL`, `EKHAYA_ELEVATE_OWNER_INTEGRATION_SECRET`, `EKHAYA_HUB_ELEVATE_INTAKE_URL`, and `EKHAYA_HUB_INTEGRATION_SECRET`
+
+The Elevate secret must match between Elevate and Owner Portal. The Hub secret must match between Hub and Owner Portal. Use high-entropy values and keep them server-only; never add them to a `NEXT_PUBLIC_*` variable or commit them to source control.
