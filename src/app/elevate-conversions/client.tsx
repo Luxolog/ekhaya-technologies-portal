@@ -5,7 +5,7 @@ type Prospect = {
   id: string; name?: string; email?: string; contact_person?: string;
   website_url?: string; phone?: string; stage?: string; created_at?: string;
 };
-type Conversion = { id?: string; status?: string; matched_auth_user_id?: string | null; provisioned_store_id?: string | null };
+type Conversion = { id?: string; source_prospect_id?: string; status?: string; failure_code?: string | null; matched_auth_user_id?: string | null; provisioned_store_id?: string | null };
 export default function ElevateConversionsClient() {
   const [prospects,setProspects]=useState<Prospect[]>([]);
   const [results,setResults]=useState<Record<string,Conversion>>({});
@@ -18,7 +18,7 @@ export default function ElevateConversionsClient() {
       const r=await fetch("/api/owner/elevate-conversions",{cache:"no-store"});
       const d=await r.json();
       if(!r.ok) throw new Error(d.error||"Unable to load prospects.");
-      setProspects(Array.isArray(d.prospects)?d.prospects:[]);
+      setProspects(Array.isArray(d.prospects)?d.prospects:[]);\n      const mapped:Record<string,Conversion>={};\n      for(const item of (Array.isArray(d.conversions)?d.conversions:[]) as Conversion[]){if(item.source_prospect_id)mapped[item.source_prospect_id]=item;}\n      setResults(mapped);
     } catch(e) { setError(e instanceof Error?e.message:"Unable to load prospects."); }
   },[]);
   useEffect(()=>{void load();},[load]);
@@ -43,7 +43,7 @@ export default function ElevateConversionsClient() {
         <tbody>{prospects.map(p=>{const c=results[p.id];return <tr key={p.id}>
           <td style={td}><strong>{p.name||"Unnamed prospect"}</strong><div style={{color:"#8da4bb"}}>{p.contact_person||"Contact not recorded"}</div></td>
           <td style={td}>{p.email||"Not supplied"}</td><td style={td}>{p.website_url||"—"}</td><td style={td}>{(p.stage||"new_lead").replaceAll("_"," ")}</td>
-          <td style={td}>{c?.status||"Not yet handed off"}{c?.provisioned_store_id?<div style={{color:"#43d6c5"}}>Store provisioned</div>:null}</td>
+          <td style={td}>{c?.status||"Not yet handed off"}{c?.failure_code?<div style={{color:"#e9c27a"}}>{c.failure_code.replaceAll("_"," ")}</div>:null}{c?.provisioned_store_id?<div style={{color:"#43d6c5"}}>Store provisioned · draft</div>:null}</td>
           <td style={td}><button disabled={!!busy||!p.email} onClick={()=>void convert(p.id)} style={{...button,opacity:busy?0.6:1}}>{busy===p.id?"Sending…":"Send to Hub"}</button></td>
         </tr>;})}</tbody>
       </table>
