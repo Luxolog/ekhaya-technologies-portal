@@ -116,7 +116,7 @@ export async function POST(request: Request) {
     if (!response.ok || result.success !== true) {
       await admin.from("portal_audit_events").insert({
         actor_user_id: user.id, action: "elevate.prospect_conversion", target_type: "elevate_prospect",
-        target_ref: body.prospectId, outcome: "failed", request_id: requestId,
+        target_ref: body.prospectId, outcome: "failure", request_id: requestId,
         metadata: { error: result.error ?? "hub_intake_failed" },
       });
       return NextResponse.json({ error: result.error ?? "Hub did not accept the conversion request." }, { status: response.status >= 400 && response.status < 500 ? response.status : 502 });
