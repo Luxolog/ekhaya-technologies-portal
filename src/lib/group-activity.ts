@@ -6,7 +6,7 @@ import { getHubActivity } from "@/lib/hub-activity";
 
 export type GroupActivityEvent = {
   id: string;
-  source: "ekhaya-hub" | "ekhaya-pos" | "price-checker" | "owner-portal";
+  source: "ekhaya-hub" | "price-checker" | "owner-portal";
   event_type: string;
   category: string;
   target_type: string;
@@ -17,60 +17,9 @@ export type GroupActivityEvent = {
   created_at: string;
 };
 
-type PosActivityResponse = {
-  product?: string;
-  generatedAt?: string;
-  totalCount?: number;
-  events?: Array<{
-    id: string;
-    event_type: string;
-    category: string;
-    target_type: string;
-    target_id: string | null;
-    target_name: string | null;
-    description: string;
-    outcome: "success" | "failure" | "pending";
-    created_at: string;
-  }>;
-};
-
-async function getPosActivity(from: string): Promise<{ events: GroupActivityEvent[]; totalCount: number } | null> {
-  const endpoint = process.env.EKHAYA_POS_ACTIVITY_URL;
-  const secret = process.env.EKHAYA_POS_INTEGRATION_SECRET;
-  if (!endpoint || !secret) return null;
-  try {
-    const url = new URL(endpoint);
-    const params = new URLSearchParams({ page: "1", pageSize: "50", from });
-    url.search = params.toString();
-    const timestamp = Math.floor(Date.now() / 1000).toString();
-    const nonce = randomUUID();
-    const signature = createHmac("sha256", secret)
-      .update(timestamp + "." + nonce + ".GET." + url.pathname + url.search)
-      .digest("hex");
-    const response = await fetch(url, {
-      method: "GET",
-      headers: { "x-ekhaya-timestamp": timestamp, "x-ekhaya-nonce": nonce, "x-ekhaya-signature": signature },
-      cache: "no-store",
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) return null;
-    const payload = await response.json() as PosActivityResponse;
-    if (payload.product !== "ekhaya-pos" || !payload.generatedAt || !Array.isArray(payload.events)) return null;
-    return {
-      totalCount: payload.totalCount ?? 0,
-      events: payload.events.map(event => ({ ...event, source: "ekhaya-pos" as const })),
-    };
-  } catch {
-    return null;
-  }
-}
-
 export async function getGroupActivity() {
   const from = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
-  const [hub, pos] = await Promise.all([
-    getHubActivity({ page: 1, pageSize: 50, from }),
-    getPosActivity(from),
-  ]);
+  const hub = await getHubActivity({ page: 1, pageSize: 50, from });
 
   let priceChecker: { events: GroupActivityEvent[]; totalCount: number } | null = null;
   let ownerPortal: { events: GroupActivityEvent[]; totalCount: number } | null = null;
@@ -152,7 +101,6 @@ export async function getGroupActivity() {
       outcome: event.outcome === "failure" ? "failure" as const : "success" as const,
       created_at: event.created_at,
     })),
-    ...(pos?.events ?? []),
     ...(priceChecker?.events ?? []),
     ...(ownerPortal?.events ?? []),
   ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 100);
@@ -160,17 +108,15 @@ export async function getGroupActivity() {
   return {
     generatedAt: new Date().toISOString(),
     from,
-    totalCount: (hub?.totalCount ?? 0) + (pos?.totalCount ?? 0) + (priceChecker?.totalCount ?? 0) + (ownerPortal?.totalCount ?? 0),
+    totalCount: (hub?.totalCount ?? 0) + (priceChecker?.totalCount ?? 0) + (ownerPortal?.totalCount ?? 0),
     events,
     sources: {
       hub: Boolean(hub),
-      pos: Boolean(pos),
       priceChecker: Boolean(priceChecker),
       ownerPortal: Boolean(ownerPortal),
     },
     sourceCounts: {
       hub: hub?.totalCount ?? null,
-      pos: pos?.totalCount ?? null,
       priceChecker: priceChecker?.totalCount ?? null,
       ownerPortal: ownerPortal?.totalCount ?? null,
     },
