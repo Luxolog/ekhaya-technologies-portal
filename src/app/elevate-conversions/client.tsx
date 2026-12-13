@@ -47,7 +47,7 @@ export default function ElevateConversionsClient() {
           <td style={td}><strong>{p.name||"Unnamed prospect"}</strong><div style={{color:"#8da4bb"}}>{p.contact_person||"Contact not recorded"}</div></td>
           <td style={td}>{p.email||"Not supplied"}</td><td style={td}>{p.website_url||"—"}</td><td style={td}>{(p.stage||"new_lead").replaceAll("_"," ")}</td>
           <td style={td}>{c?.status||"Not yet handed off"}{c?.failure_code?<div style={{color:"#e9c27a"}}>{c.failure_code.replaceAll("_"," ")}</div>:null}{c?.provisioned_store_id?<div style={{color:"#43d6c5"}}>Store provisioned · draft</div>:null}</td>
-          <td style={td}><button disabled={!!busy||!p.email} onClick={()=>void convert(p.id)} style={{...button,opacity:busy?0.6:1}}>{busy===p.id?"Sending…":"Send to Hub"}</button></td>
+          <td style={td}><button disabled={!!busy} onClick={()=>void convert(p.id)} style={{...button,opacity:busy?0.6:1}}>{busy===p.id?"Sending…":"Send to Hub"}</button></td>
         </tr>;})}</tbody>
       </table>
       {!prospects.length?<p className="notice">No active Elevate prospects were returned.</p>:null}
