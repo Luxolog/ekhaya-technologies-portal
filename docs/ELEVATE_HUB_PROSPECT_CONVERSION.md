@@ -52,3 +52,18 @@ Remaining implementation stages:
 - Unverified or unknown users cannot access a merchant store.
 - No subscription is created, upgraded or marked paid by prospect conversion.
 - No production migration or deployment is part of this branch.
+
+
+## Owner dashboard controls
+
+The owner-only route `/elevate-conversions` lists the latest 100 active Elevate prospects through the signed Elevate assertion endpoint. The page calls the existing owner-authorized `/api/owner/elevate-conversions` route to hand off a prospect and displays persistent Hub conversion states on refresh.
+
+The Hub integration endpoint also supports signed GET status reads. The portal uses the existing `EKHAYA_HUB_ELEVATE_INTAKE_URL` and `EKHAYA_HUB_INTEGRATION_SECRET` configuration for this read path; it does not expose the Hub service-role key to the browser.
+
+Conversion is deliberately gated by the existing Hub account and billing lifecycle:
+- No account: `awaiting_signup`.
+- Existing account with unverified email: `awaiting_email_verification`.
+- Verified account without an eligible active/trialing subscription or available plan quota: provisioning is rejected by the Hub RPC and remains safely retryable after the merchant completes the Hub requirements.
+- Eligible verified account: Hub creates a draft store and owner membership atomically.
+
+No password is generated, no email is marked verified, no subscription is created, and no store is published by this integration.
