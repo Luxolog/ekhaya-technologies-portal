@@ -196,19 +196,23 @@ export async function POST(request: Request) {
       const callbackNonce = randomUUID();
       const callbackDigest = createHash("sha256").update(callbackBody).digest("hex");
       const callbackSignature = sign(elevateSecret, `${callbackTimestamp}.${callbackNonce}.POST.${callbackUrl.pathname}.${callbackDigest}`);
-      const callback = await fetch(callbackUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-ekhaya-timestamp": callbackTimestamp,
-          "x-ekhaya-nonce": callbackNonce,
-          "x-ekhaya-signature": callbackSignature,
-        },
-        body: callbackBody,
-        cache: "no-store",
-        signal: AbortSignal.timeout(10000),
-      });
-      crmSync = callback.ok ? "synced" : "pending_retry";
+      try {
+        const callback = await fetch(callbackUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-ekhaya-timestamp": callbackTimestamp,
+            "x-ekhaya-nonce": callbackNonce,
+            "x-ekhaya-signature": callbackSignature,
+          },
+          body: callbackBody,
+          cache: "no-store",
+          signal: AbortSignal.timeout(10000),
+        });
+        crmSync = callback.ok ? "synced" : "pending_retry";
+      } catch {
+        crmSync = "pending_retry";
+      }
     }
 
     await admin.from("portal_audit_events").insert({
