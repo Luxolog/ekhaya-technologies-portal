@@ -18,7 +18,10 @@ export default function ElevateConversionsClient() {
       const r=await fetch("/api/owner/elevate-conversions",{cache:"no-store"});
       const d=await r.json();
       if(!r.ok) throw new Error(d.error||"Unable to load prospects.");
-      setProspects(Array.isArray(d.prospects)?d.prospects:[]);\n      const mapped:Record<string,Conversion>={};\n      for(const item of (Array.isArray(d.conversions)?d.conversions:[]) as Conversion[]){if(item.source_prospect_id)mapped[item.source_prospect_id]=item;}\n      setResults(mapped);
+      setProspects(Array.isArray(d.prospects)?d.prospects:[]);
+      const mapped:Record<string,Conversion>={};
+      for(const item of (Array.isArray(d.conversions)?d.conversions:[]) as Conversion[]){if(item.source_prospect_id)mapped[item.source_prospect_id]=item;}
+      setResults(mapped);
     } catch(e) { setError(e instanceof Error?e.message:"Unable to load prospects."); }
   },[]);
   useEffect(()=>{void load();},[load]);
