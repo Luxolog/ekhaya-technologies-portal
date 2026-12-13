@@ -21,12 +21,14 @@ function signatureMatches(expected: string, supplied: string) {
 
 export async function GET(request: Request) {
   const origin = request.headers.get("origin");
-  try {
-    if (!origin || new URL(origin).origin !== new URL(request.url).origin) {
-      return NextResponse.json({ error: "A same-origin owner request is required." }, { status: 403 });
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin) {
+        return NextResponse.json({ error: "A same-origin owner request is required." }, { status: 403 });
+      }
+    } catch {
+      return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
     }
-  } catch {
-    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   }
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
