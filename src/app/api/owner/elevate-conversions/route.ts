@@ -59,6 +59,7 @@ export async function GET(request: Request) {
     const hubEndpoint = process.env.EKHAYA_HUB_ELEVATE_INTAKE_URL;
     const hubSecret = process.env.EKHAYA_HUB_INTEGRATION_SECRET;
     let conversions: Record<string, unknown>[] = [];
+    let hubStatusAvailable = false;
     if (hubEndpoint && hubSecret) {
       const hubUrl = new URL(hubEndpoint);
       const hubTimestamp = Math.floor(Date.now() / 1000).toString();
@@ -70,9 +71,9 @@ export async function GET(request: Request) {
         signal: AbortSignal.timeout(10000),
       });
       const hubResult = await hubResponse.json().catch(() => ({})) as { success?: boolean; conversions?: Record<string, unknown>[] };
-      if (hubResponse.ok && hubResult.success) conversions = hubResult.conversions ?? [];
+      if (hubResponse.ok && hubResult.success) { conversions = hubResult.conversions ?? []; hubStatusAvailable = true; }
     }
-    return NextResponse.json({ prospects: result.prospects ?? [], conversions }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ prospects: result.prospects ?? [], conversions, hubStatusAvailable }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Elevate prospect service could not be reached." }, { status: 502 });
   }
