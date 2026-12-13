@@ -11,14 +11,14 @@ export default function ElevateConversionsClient() {
   const [results,setResults]=useState<Record<string,Conversion>>({});
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
-  const [notice,setNotice]=useState("");
+  const [notice,setNotice]=useState("");\n  const [hubStatusAvailable,setHubStatusAvailable]=useState(false);
   const load=useCallback(async()=>{
     setError("");
     try {
       const r=await fetch("/api/owner/elevate-conversions",{cache:"no-store"});
       const d=await r.json();
       if(!r.ok) throw new Error(d.error||"Unable to load prospects.");
-      setProspects(Array.isArray(d.prospects)?d.prospects:[]);
+      setProspects(Array.isArray(d.prospects)?d.prospects:[]);\n      setHubStatusAvailable(d.hubStatusAvailable===true);
       const mapped:Record<string,Conversion>={};
       for(const item of (Array.isArray(d.conversions)?d.conversions:[]) as Conversion[]){if(item.source_prospect_id)mapped[item.source_prospect_id]=item;}
       setResults(mapped);
@@ -46,7 +46,7 @@ export default function ElevateConversionsClient() {
         <tbody>{prospects.map(p=>{const c=results[p.id];return <tr key={p.id}>
           <td style={td}><strong>{p.name||"Unnamed prospect"}</strong><div style={{color:"#8da4bb"}}>{p.contact_person||"Contact not recorded"}</div></td>
           <td style={td}>{p.email||"Not supplied"}</td><td style={td}>{p.website_url||"—"}</td><td style={td}>{(p.stage||"new_lead").replaceAll("_"," ")}</td>
-          <td style={td}>{c?.status||"Not yet handed off"}{c?.failure_code?<div style={{color:"#e9c27a"}}>{c.failure_code.replaceAll("_"," ")}</div>:null}{c?.provisioned_store_id?<div style={{color:"#43d6c5"}}>Store provisioned · draft</div>:null}</td>
+          <td style={td}>{c?.status||(hubStatusAvailable?"Not yet handed off":"Hub status unavailable")}{c?.failure_code?<div style={{color:"#e9c27a"}}>{c.failure_code.replaceAll("_"," ")}</div>:null}{c?.provisioned_store_id?<div style={{color:"#43d6c5"}}>Store provisioned · draft</div>:null}</td>
           <td style={td}><button disabled={!!busy} onClick={()=>void convert(p.id)} style={{...button,opacity:busy?0.6:1}}>{busy===p.id?"Sending…":"Send to Hub"}</button></td>
         </tr>;})}</tbody>
       </table>
