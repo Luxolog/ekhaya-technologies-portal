@@ -53,7 +53,24 @@ export async function GET(request: Request) {
     });
     const result = await response.json().catch(() => ({})) as { success?: boolean; prospects?: Record<string, unknown>[]; error?: string };
     if (!response.ok || result.success !== true) return NextResponse.json({ error: result.error ?? "Unable to load Elevate prospects." }, { status: 502 });
-    return NextResponse.json({ prospects: result.prospects ?? [] }, { headers: { "Cache-Control": "no-store" } });
+
+    const hubEndpoint = process.env.EKHAYA_HUB_ELEVATE_INTAKE_URL;
+    const hubSecret = process.env.EKHAYA_HUB_INTEGRATION_SECRET;
+    let conversions: Record<string, unknown>[] = [];
+    if (hubEndpoint && hubSecret) {
+      const hubUrl = new URL(hubEndpoint);
+      const hubTimestamp = Math.floor(Date.now() / 1000).toString();
+      const hubNonce = randomUUID();
+      const hubSignature = sign(hubSecret, `${hubTimestamp}.${hubNonce}.GET.${hubUrl.pathname}${hubUrl.search}`);
+      const hubResponse = await fetch(hubUrl, {
+        headers: { "x-ekhaya-timestamp": hubTimestamp, "x-ekhaya-nonce": hubNonce, "x-ekhaya-signature": hubSignature },
+        cache: "no-store",
+        signal: AbortSignal.timeout(10000),
+      });
+      const hubResult = await hubResponse.json().catch(() => ({})) as { success?: boolean; conversions?: Record<string, unknown>[] };
+      if (hubResponse.ok && hubResult.success) conversions = hubResult.conversions ?? [];
+    }
+    return NextResponse.json({ prospects: result.prospects ?? [], conversions }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Elevate prospect service could not be reached." }, { status: 502 });
   }
