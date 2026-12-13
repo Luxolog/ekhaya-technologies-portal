@@ -11,14 +11,16 @@ export default function ElevateConversionsClient() {
   const [results,setResults]=useState<Record<string,Conversion>>({});
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
-  const [notice,setNotice]=useState("");\n  const [hubStatusAvailable,setHubStatusAvailable]=useState(false);
+  const [notice,setNotice]=useState("");
+  const [hubStatusAvailable,setHubStatusAvailable]=useState(false);
   const load=useCallback(async()=>{
     setError("");
     try {
       const r=await fetch("/api/owner/elevate-conversions",{cache:"no-store"});
       const d=await r.json();
       if(!r.ok) throw new Error(d.error||"Unable to load prospects.");
-      setProspects(Array.isArray(d.prospects)?d.prospects:[]);\n      setHubStatusAvailable(d.hubStatusAvailable===true);
+      setProspects(Array.isArray(d.prospects)?d.prospects:[]);
+      setHubStatusAvailable(d.hubStatusAvailable===true);
       const mapped:Record<string,Conversion>={};
       for(const item of (Array.isArray(d.conversions)?d.conversions:[]) as Conversion[]){if(item.source_prospect_id)mapped[item.source_prospect_id]=item;}
       setResults(mapped);
