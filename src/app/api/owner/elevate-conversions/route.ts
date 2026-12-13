@@ -173,7 +173,7 @@ export async function POST(request: Request) {
       cache: "no-store",
       signal: AbortSignal.timeout(12000),
     });
-    const result = await response.json().catch(() => ({})) as { success?: boolean; error?: string; conversion?: { id?: string; status?: string } };
+    const result = await response.json().catch(() => ({})) as { success?: boolean; error?: string; conversion?: { id?: string; status?: string; provisioned_store_id?: string | null } };
     if (!response.ok || result.success !== true) {
       await admin.from("portal_audit_events").insert({
         actor_user_id: user.id, action: "elevate.prospect_conversion", target_type: "elevate_prospect",
@@ -183,12 +183,40 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: result.error ?? "Hub did not accept the conversion request." }, { status: response.status >= 400 && response.status < 500 ? response.status : 502 });
     }
 
+    let crmSync = "not_required";
+    if (result.conversion?.status === "provisioned" && result.conversion.provisioned_store_id) {
+      const callbackUrl = new URL(elevateEndpoint);
+      const callbackPayload = {
+        prospectId: body.prospectId,
+        ownerUserId: sourceOwnerUserId,
+        hubStoreId: result.conversion.provisioned_store_id,
+      };
+      const callbackBody = JSON.stringify(callbackPayload);
+      const callbackTimestamp = Math.floor(Date.now() / 1000).toString();
+      const callbackNonce = randomUUID();
+      const callbackDigest = createHash("sha256").update(callbackBody).digest("hex");
+      const callbackSignature = sign(elevateSecret, `${callbackTimestamp}.${callbackNonce}.POST.${callbackUrl.pathname}.${callbackDigest}`);
+      const callback = await fetch(callbackUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-ekhaya-timestamp": callbackTimestamp,
+          "x-ekhaya-nonce": callbackNonce,
+          "x-ekhaya-signature": callbackSignature,
+        },
+        body: callbackBody,
+        cache: "no-store",
+        signal: AbortSignal.timeout(10000),
+      });
+      crmSync = callback.ok ? "synced" : "pending_retry";
+    }
+
     await admin.from("portal_audit_events").insert({
       actor_user_id: user.id, action: "elevate.prospect_conversion", target_type: "elevate_prospect",
       target_ref: body.prospectId, outcome: "success", request_id: requestId,
-      metadata: { conversionId: result.conversion?.id ?? null, sourceOwnerUserId },
+      metadata: { conversionId: result.conversion?.id ?? null, sourceOwnerUserId, crmSync },
     });
-    return NextResponse.json({ success: true, requestId, conversion: result.conversion }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ success: true, requestId, conversion: result.conversion, crmSync }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Prospect conversion service could not be reached. No conversion was confirmed." }, { status: 502 });
   }
