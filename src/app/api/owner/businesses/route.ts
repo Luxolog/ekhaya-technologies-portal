@@ -25,9 +25,8 @@ export async function POST(request: Request) {
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Business details are required." }, { status: 400 });
   const input = body as Record<string, unknown>;
   const businessName = typeof input.businessName === "string" ? input.businessName.trim() : "";
-  const industry = typeof input.industry === "string" ? input.industry.trim() : "";
   const templateKey = typeof input.templateKey === "string" ? input.templateKey.trim() : "";
-  if (businessName.length < 2 || businessName.length > 140 || !industry || industry.length > 80 || !templateKey) {
+  if (businessName.length < 2 || businessName.length > 140 || !templateKey) {
     return NextResponse.json({ error: "Provide a valid business name, industry and template." }, { status: 400 });
   }
   const db = createAdminClient();
@@ -48,8 +47,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Workspace creation failed; the business record was rolled back." }, { status: 500 });
   }
 
-  const { data: moduleRows } = await db.schema("owner_portal").from("module_catalog").select("id,module_key").in("module_key",template.default_modules ?? []);
-  if (moduleRows?.length) {
+  const expectedModules = template.default_modules ?? [];
+  const { data: moduleRows, error: moduleLookupError } = await db.schema("owner_portal").from("module_catalog").select("id,module_key").in("module_key",expectedModules);
+  if (moduleLookupError || !moduleRows || moduleRows.length !== expectedModules.length) {
+    await db.schema("owner_portal").from("businesses").delete().eq("id",business.id);
+    return NextResponse.json({ error: "One or more template modules are unavailable; the business and workspace were rolled back." }, { status: 500 });
+  }
+  if (moduleRows.length) {
     const { error: moduleError } = await db.schema("owner_portal").from("workspace_modules").insert(moduleRows.map((module) => ({ workspace_id: workspace.id, module_id: module.id })));
     if (moduleError) {
       await db.schema("owner_portal").from("businesses").delete().eq("id",business.id);
@@ -68,6 +72,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Workspace activation failed; the business and workspace were rolled back." }, { status: 500 });
   }
 
-  await db.from("portal_audit_events").insert({ actor_user_id: user.id, action: "business.registry.created", target_type: "business", target_ref: business.id, outcome: "success", metadata: { template_key: templateKey, workspace_id: workspace.id } });
+  const { error: auditError } = await db.from("portal_audit_events").insert({ actor_user_id: user.id, action: "business.registry.created", target_type: "business", target_ref: business.id, outcome: "success", metadata: { template_key: templateKey, workspace_id: workspace.id } });
+  if (auditError) {
+    await db.schema("owner_portal").from("businesses").delete().eq("id",business.id);
+    return NextResponse.json({ error: "The audit record could not be written; the business and workspace were rolled back." }, { status: 500 });
+  }
   return NextResponse.json({ business, workspaceId: workspace.id }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
