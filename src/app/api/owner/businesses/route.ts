@@ -50,7 +50,7 @@ export async function POST(request: Request) {
 
   if (error || !data) {
     // SQLSTATE 22023 is used by the RPC for invalid input or an unavailable template.
-    const status = error?.code === "22023" ? 400 : 500;
+    const status = error?.code === "22023" ? 400 : error?.code === "42501" ? 403 : 500;
     return NextResponse.json(
       { error: status === 400 ? "The business details or selected template are invalid." : "Business registration failed. No partial workspace was retained." },
       { status },
