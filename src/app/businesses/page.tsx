@@ -13,14 +13,14 @@ export default async function BusinessesPage() {
     db.schema("owner_portal").from("industry_templates").select("template_key,name,industry,default_modules").eq("status","active").order("name"),
     db.schema("owner_portal").from("module_catalog").select("module_key,name,category,owning_product_key").neq("status","deprecated").order("name"),
   ]);
-  const unavailable = Boolean(businesses.error || templates.error || modules.error || !businesses.data || !templates.data || !modules.data);
+  const unavailable = Boolean(businesses.error || templates.error || modules.error);
   const businessRows = businesses.data ?? [];
   const templateRows = templates.data ?? [];
   const moduleRows = modules.data ?? [];
   return <main style={{maxWidth:1440,margin:"32px auto",padding:24,color:"#f5f8fb"}}>
     <Link href="/" style={{color:"#43d6c5"}}>← Owner dashboard</Link>
     <header style={{margin:"24px 0"}}><p style={{color:"#43d6c5",letterSpacing:".12em",fontSize:11}}>CENTRAL BUSINESS CONTROL PLANE</p><h1 style={{fontSize:30,margin:"8px 0"}}>Ekhaya Businesses</h1><p style={{color:"#8da4bb"}}>Register businesses, apply reusable industry templates and manage workspace modules without replacing each product&apos;s operational database.</p></header>
-    {unavailable ? <section className="panel"><p className="notice">The registry tables are not available yet. The migration is prepared in this branch but has not been applied to Supabase.</p></section> : <>
+    {unavailable ? <section className="panel"><p className="notice">The business registry could not be loaded. Check the owner portal database connection and registry permissions, then try again.</p></section> : <>
       <section className="grid">
         <article className="panel"><div className="metric-label">Registered businesses</div><div className="metric-value">{businessRows.length}</div></article>
         <article className="panel"><div className="metric-label">Industry templates</div><div className="metric-value">{templateRows.length}</div></article>
