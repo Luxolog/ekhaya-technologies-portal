@@ -65,11 +65,11 @@ export default async function BusinessWorkspacePage({ params }: { params: Promis
         <h2 style={{fontSize:20}}>Workspace modules</h2>
         <p style={{color:"#8da4bb"}}>These modules were assigned by the selected industry template. This view is read-only; module changes will be added through a separately secured workspace action.</p>
         {modules.length===0?<p className="notice">No modules are assigned.</p>:<div className="grid">{modules.map((item,index)=>{
-          const module = Array.isArray(item.module) ? item.module[0] : item.module;
+          const moduleInfo = Array.isArray(item.module) ? item.module[0] : item.module;
           return <article className="panel" key={index}>
-            <h3>{module?.name ?? "Unknown module"}</h3>
-            <p style={{color:"#8da4bb"}}>{module?.description ?? "Module description unavailable"}</p>
-            <p style={{fontSize:12,color:"#43d6c5"}}>{module?.owning_product_key ?? "Unassigned product"} · {module?.category ?? "Uncategorised"}</p>
+            <h3>{moduleInfo?.name ?? "Unknown module"}</h3>
+            <p style={{color:"#8da4bb"}}>{moduleInfo?.description ?? "Module description unavailable"}</p>
+            <p style={{fontSize:12,color:"#43d6c5"}}>{moduleInfo?.owning_product_key ?? "Unassigned product"} · {moduleInfo?.category ?? "Uncategorised"}</p>
             <strong>{item.enabled ? "Enabled" : "Disabled"}</strong>
           </article>;
         })}</div>}
