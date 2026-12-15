@@ -14,7 +14,7 @@ export async function GET() {
     db.schema("owner_portal").from("module_catalog").select("id,module_key,name,description,category,owning_product_key,status").neq("status","deprecated").order("category").order("name"),
   ]);
   if (businesses.error || templates.error || modules.error) {
-    return NextResponse.json({ error: "Business registry is not available. Confirm the owner_portal registry migration has been applied in the approved environment." }, { status: 503 });
+    return NextResponse.json({ error: "Business registry data could not be loaded. Check the owner portal database connection and permissions." }, { status: 503 });
   }
   return NextResponse.json({ businesses: businesses.data, templates: templates.data, modules: modules.data, generatedAt: new Date().toISOString() }, { headers: { "Cache-Control": "no-store" } });
 }
