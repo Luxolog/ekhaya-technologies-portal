@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePortalOwner } from "@/lib/auth/owner";
 import { createAdminClient } from "@/lib/supabase/admin";
+import WorkspaceManagement from "./workspace-management";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,10 @@ export default async function BusinessWorkspacePage({ params }: { params: Promis
   const modules = modulesResult?.data ?? [];
   const members = membersResult?.data ?? [];
   const mappings = mappingsResult?.data ?? [];
+  const managementModules = modules.map((item) => {
+    const moduleInfo = Array.isArray(item.module) ? item.module[0] : item.module;
+    return { moduleKey: moduleInfo?.module_key ?? "", name: moduleInfo?.name ?? "Unknown module", enabled: item.enabled };
+  }).filter((item) => item.moduleKey.length > 0);
 
   return <main style={{maxWidth:1280,margin:"32px auto",padding:24,color:"#f5f8fb"}}>
     <Link href="/businesses" style={{color:"#43d6c5"}}>← Ekhaya Businesses</Link>
@@ -74,6 +79,7 @@ export default async function BusinessWorkspacePage({ params }: { params: Promis
           </article>;
         })}</div>}
       </section>
+      <WorkspaceManagement workspaceId={workspace.id} modules={managementModules} />
       <section className="panel" style={{marginTop:20,padding:20}}>
         <h2 style={{fontSize:20}}>Workspace members</h2>
         {members.length===0?<p className="notice">No members found.</p>:<div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left",fontSize:13}}><thead><tr>{["Member","Role","Status","Added"].map(label=><th key={label} style={cellHead}>{label}</th>)}</tr></thead><tbody>{members.map(member=><tr key={member.id}><td style={cell}>{member.email ?? (member.user_id ? "Registered user" : "No email")}</td><td style={cell}>{member.role}</td><td style={cell}>{member.status}</td><td style={cell}>{new Date(member.created_at).toLocaleDateString("en-ZA",{timeZone:"Africa/Johannesburg"})}</td></tr>)}</tbody></table></div>}
