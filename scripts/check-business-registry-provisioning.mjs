@@ -35,6 +35,7 @@ assert.match(integration, /workspace row was not created active/i);
 assert.match(integration, /active owner membership missing/i);
 assert.match(integration, /successful provisioning audit event missing/i);
 assert.match(integration, /invalid template unexpectedly succeeded/i);
+assert.match(integration, /unauthorised actor unexpectedly succeeded/i);
 assert.match(integration, /rollback;\s*$/i);
 
 console.log("Business registry provisioning regression checks passed.");
