@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BusinessCreateForm from "./business-create-form";
 import { requirePortalOwner } from "@/lib/auth/owner";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -25,6 +26,7 @@ export default async function BusinessesPage() {
         <article className="panel"><div className="metric-label">Industry templates</div><div className="metric-value">{templateRows.length}</div></article>
         <article className="panel"><div className="metric-label">Available modules</div><div className="metric-value">{moduleRows.length}</div></article>
       </section>
+      <BusinessCreateForm templates={templateRows} />
       <section className="panel" style={{marginTop:20,padding:20}}>
         <h2 style={{fontSize:20}}>Registry model</h2>
         <p style={{color:"#8da4bb"}}>A business receives one central workspace. Templates suggest its initial modules; module activation and product mappings remain explicit. Hub, POS and other products continue to own their own transactions and operational records.</p>
