@@ -36,7 +36,7 @@ export default async function BusinessesPage() {
       <section className="panel" style={{marginTop:20,padding:20,overflowX:"auto"}}>
         <h2 style={{fontSize:20}}>Registered businesses</h2>
         <table style={{width:"100%",borderCollapse:"collapse",textAlign:"left",fontSize:13}}><thead><tr>{["Business","Industry","Status","Created"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>
-          {businessRows.map((b)=><tr key={b.id}><td style={td}>{b.business_name}</td><td style={td}>{b.industry}</td><td style={td}>{b.status}</td><td style={td}>{new Date(b.created_at).toLocaleDateString("en-ZA",{timeZone:"Africa/Johannesburg"})}</td></tr>)}
+          {businessRows.map((b)=><tr key={b.id}><td style={td}><Link href={`/businesses/${b.id}`} style={{color:"#43d6c5",fontWeight:600}}>{b.business_name}</Link></td><td style={td}>{b.industry}</td><td style={td}>{b.status}</td><td style={td}>{new Date(b.created_at).toLocaleDateString("en-ZA",{timeZone:"Africa/Johannesburg"})}</td></tr>)}
         </tbody></table>
         {businessRows.length===0?<p className="notice">No businesses have been registered yet.</p>:null}
       </section>
