@@ -42,7 +42,7 @@ export default function BusinessCreateForm({ templates }: { templates: Template[
   return (
     <section className="panel" style={{ marginTop: 20, padding: 20 }}>
       <h2 style={{ fontSize: 20 }}>Register a business</h2>
-      <p style={{ color: "#8da4bb" }}>Choose an industry template. Ekhaya will create its central workspace and activate the template's default modules.</p>
+      <p style={{ color: "#8da4bb" }}>Choose an industry template. Ekhaya will create its central workspace and activate the template&apos;s default modules.</p>
       {templates.length === 0 ? <p className="notice">No active templates are available.</p> : (
         <form onSubmit={submit} style={{ display: "grid", gap: 12, maxWidth: 620 }}>
           <label style={{ display: "grid", gap: 6 }}>
