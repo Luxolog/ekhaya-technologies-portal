@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import type { CSSProperties } from "react";
 import { useState, useTransition } from "react";
 
 type ModuleItem = { moduleKey: string; name: string; enabled: boolean };
@@ -92,6 +93,6 @@ export default function WorkspaceManagement({ workspaceId, modules }: Props) {
   </section>;
 }
 
-const fieldLabel = {display:"block",fontSize:12,color:"#8da4bb",marginTop:10,marginBottom:5};
-const fieldInput = {width:"100%",padding:"10px 12px",borderRadius:8,border:"1px solid #365168",background:"#0c1b2a",color:"#f5f8fb"};
-const actionButton = {border:0,borderRadius:8,padding:"9px 12px",background:"#43d6c5",color:"#071b27",fontWeight:700,cursor:"pointer"};
+const fieldLabel: CSSProperties = {display:"block",fontSize:12,color:"#8da4bb",marginTop:10,marginBottom:5};
+const fieldInput: CSSProperties = {width:"100%",padding:"10px 12px",borderRadius:8,border:"1px solid #365168",background:"#0c1b2a",color:"#f5f8fb"};
+const actionButton: CSSProperties = {border:0,borderRadius:8,padding:"9px 12px",background:"#43d6c5",color:"#071b27",fontWeight:700,cursor:"pointer"};
