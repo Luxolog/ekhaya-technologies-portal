@@ -56,7 +56,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Default modules could not be activated; the business and workspace were rolled back." }, { status: 500 });
     }
   }
-  await db.schema("owner_portal").from("workspace_members").insert({ workspace_id: workspace.id, user_id: user.id, role: "owner", status: "active" });
+  const { error: memberError } = await db.schema("owner_portal").from("workspace_members").insert({ workspace_id: workspace.id, user_id: user.id, role: "owner", status: "active" });
+  if (memberError) {
+    await db.schema("owner_portal").from("businesses").delete().eq("id",business.id);
+    return NextResponse.json({ error: "Workspace owner assignment failed; the business and workspace were rolled back." }, { status: 500 });
+  }
+
+  const { error: activateError } = await db.schema("owner_portal").from("business_workspaces").update({ status: "active" }).eq("id",workspace.id);
+  if (activateError) {
+    await db.schema("owner_portal").from("businesses").delete().eq("id",business.id);
+    return NextResponse.json({ error: "Workspace activation failed; the business and workspace were rolled back." }, { status: 500 });
+  }
+
   await db.from("portal_audit_events").insert({ actor_user_id: user.id, action: "business.registry.created", target_type: "business", target_ref: business.id, outcome: "success", metadata: { template_key: templateKey, workspace_id: workspace.id } });
   return NextResponse.json({ business, workspaceId: workspace.id }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
