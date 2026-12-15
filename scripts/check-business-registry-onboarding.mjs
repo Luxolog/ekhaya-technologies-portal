@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [page, form, route, auth, login, middleware, migration, publicRpc] = await Promise.all([
+const [page, form, route, auth, login, middleware, migration, publicRpc, workspacePage] = await Promise.all([
   readFile("src/app/businesses/page.tsx", "utf8"),
   readFile("src/app/businesses/business-create-form.tsx", "utf8"),
   readFile("src/app/api/owner/businesses/route.ts", "utf8"),
@@ -9,7 +9,7 @@ const [page, form, route, auth, login, middleware, migration, publicRpc] = await
   readFile("src/app/login/login-form.tsx", "utf8"),
   readFile("src/middleware.ts", "utf8"),
   readFile("supabase/migrations/0008_atomic_business_workspace_provisioning.sql", "utf8"),
-  readFile("supabase/migrations/0009_public_business_provisioning_rpc.sql", "utf8"),
+  readFile("supabase/migrations/0009_public_business_provisioning_rpc.sql", "utf8"),\n  readFile("src/app/businesses/[businessId]/page.tsx", "utf8"),
 ]);
 
 // Owner access is enforced at both page and API boundaries.
@@ -55,4 +55,4 @@ assert.match(migration, /'workspaceKey', v_workspace_key/);
 assert.match(publicRpc, /security definer\s+set search_path = ''/i);
 assert.match(publicRpc, /grant execute[\s\S]*to service_role/i);
 
-console.log("Business onboarding regression checks passed.");
+assert.match(page, /href={`\\/businesses\\/\\$\\{b\\.id\\}`}/);\nassert.match(workspacePage, /requirePortalOwner\\("businesses\\.workspace\\.read"\\)/);\nassert.match(workspacePage, /business_workspaces/);\nassert.match(workspacePage, /workspace_modules/);\nassert.match(workspacePage, /workspace_members/);\nassert.match(workspacePage, /application_mappings/);\nassert.match(workspacePage, /read-only/);\n\nconsole.log("Business onboarding regression checks passed.");
