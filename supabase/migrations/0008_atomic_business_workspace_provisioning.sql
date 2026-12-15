@@ -105,6 +105,10 @@ begin
   set status = 'active', updated_at = now()
   where id = v_workspace_id;
 
+  update owner_portal.businesses
+  set status = 'active', updated_at = now()
+  where id = v_business_id;
+
   insert into owner_portal.portal_audit_events (
     actor_user_id, action, target_type, target_ref, outcome, request_id, metadata
   ) values (
@@ -125,7 +129,7 @@ begin
       'id', v_business_id,
       'business_name', btrim(p_business_name),
       'industry', v_template.industry,
-      'status', 'onboarding',
+      'status', 'active',
       'created_at', now()
     ),
     'workspaceId', v_workspace_id,
