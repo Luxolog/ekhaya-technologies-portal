@@ -28,4 +28,13 @@ assert.match(publicRpc, /revoke all on function public\.register_business_worksp
 assert.match(publicRpc, /grant execute on function public\.register_business_workspace[\s\S]*to service_role/i);
 assert.match(registry, /create table if not exists owner_portal\.business_workspaces/i);
 
+assert.match(integration, /begin;[\s\S]*public\.register_business_workspace/i);
+assert.match(integration, /role = 'owner' and status = 'active'/i);
+assert.match(integration, /business row was not created active/i);
+assert.match(integration, /workspace row was not created active/i);
+assert.match(integration, /active owner membership missing/i);
+assert.match(integration, /successful provisioning audit event missing/i);
+assert.match(integration, /invalid template unexpectedly succeeded/i);
+assert.match(integration, /rollback;\s*$/i);
+
 console.log("Business registry provisioning regression checks passed.");
