@@ -32,6 +32,16 @@ begin
     raise exception 'Authenticated owner is required' using errcode = '22023';
   end if;
 
+  if not exists (
+    select 1
+    from owner_portal.portal_profiles pp
+    where pp.user_id = p_actor_user_id
+      and pp.role = 'owner'
+      and pp.status = 'active'
+  ) then
+    raise exception 'Active portal owner access is required' using errcode = '42501';
+  end if;
+
   if p_business_name is null
      or length(btrim(p_business_name)) < 2
      or length(btrim(p_business_name)) > 140 then
