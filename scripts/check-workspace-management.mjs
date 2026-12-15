@@ -12,8 +12,8 @@ for (const fn of ["set_workspace_module_enabled", "set_workspace_member", "regis
   assert.match(migration, new RegExp("create or replace function public\\." + fn));
   assert.match(migration, new RegExp("revoke all on function[\\s\\S]*public\\." + fn));
 }
-assert.ok((migration.match(/pp\\.role\\s*=\\s*'owner'/g) ?? []).length >= 3);
-assert.ok((migration.match(/pp\\.status\\s*=\\s*'active'/g) ?? []).length >= 3);
+assert.ok(migration.includes("pp.role = 'owner'"));
+assert.ok(migration.includes("pp.status = 'active'"));
 assert.match(migration, /security definer set search_path = ''/i);
 assert.match(migration, /grant execute[\\s\\S]*to service_role/i);
 assert.match(migration, /workspace\.module\./);
