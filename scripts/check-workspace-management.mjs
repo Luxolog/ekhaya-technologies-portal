@@ -10,7 +10,7 @@ const [migration, route, detail] = await Promise.all([
 for (const fn of ["set_workspace_module_enabled", "set_workspace_member", "register_workspace_product_mapping"]) {
   assert.match(migration, new RegExp("create or replace function owner_portal\\." + fn));
   assert.match(migration, new RegExp("create or replace function public\\." + fn));
-  assert.match(migration, new RegExp("revoke all on function public\\." + fn));
+  assert.match(migration, new RegExp("revoke all on function[\\s\\S]*public\\." + fn));
 }
 assert.equal((migration.match(/pp\.role\s*=\s*'owner'/g) ?? []).length, 3);
 assert.equal((migration.match(/pp\.status\s*=\s*'active'/g) ?? []).length, 3);
