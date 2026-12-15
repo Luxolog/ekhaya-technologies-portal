@@ -31,6 +31,8 @@ jobs:
         run: npm run test:registry
       - name: Business onboarding regression checks
         run: npm run test:onboarding
+      - name: Workspace management security regression checks
+        run: npm run test:workspace
       - name: Typecheck
         run: npm run typecheck
       - name: Lint
