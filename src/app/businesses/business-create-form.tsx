@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type Template = {
   template_key: string;
@@ -11,6 +12,7 @@ type Template = {
 };
 
 export default function BusinessCreateForm({ templates }: { templates: Template[] }) {
+  const router = useRouter();
   const [businessName, setBusinessName] = useState("");
   const [templateKey, setTemplateKey] = useState(templates[0]?.template_key ?? "");
   const [message, setMessage] = useState("");
@@ -19,6 +21,7 @@ export default function BusinessCreateForm({ templates }: { templates: Template[
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
     setMessage("");
     setSaving(true);
     try {
@@ -27,11 +30,13 @@ export default function BusinessCreateForm({ templates }: { templates: Template[
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ businessName, templateKey }),
       });
-      const result = await response.json();
+      const result: { error?: string; business?: { business_name?: string }; business_name?: string } =
+        await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Business could not be created.");
-      setMessage(`Created ${result.business.business_name} and activated its workspace.`);
+      const createdName = result.business?.business_name ?? result.business_name ?? businessName.trim();
+      setMessage(`Created ${createdName}. Its workspace and template modules are active.`);
       setBusinessName("");
-      window.location.reload();
+      router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Business could not be created.");
     } finally {
@@ -43,7 +48,7 @@ export default function BusinessCreateForm({ templates }: { templates: Template[
     <section className="panel" style={{ marginTop: 20, padding: 20 }}>
       <h2 style={{ fontSize: 20 }}>Register a business</h2>
       <p style={{ color: "#8da4bb" }}>Choose an industry template. Ekhaya will create its central workspace and activate the template&apos;s default modules.</p>
-      {templates.length === 0 ? <p className="notice">No active templates are available.</p> : (
+      {templates.length === 0 ? <p className="notice">No active templates are available. Add or activate an industry template before registering a business.</p> : (
         <form onSubmit={submit} style={{ display: "grid", gap: 12, maxWidth: 620 }}>
           <label style={{ display: "grid", gap: 6 }}>
             <span>Business name</span>
@@ -61,7 +66,7 @@ export default function BusinessCreateForm({ templates }: { templates: Template[
             <p style={{ color: "#43d6c5", fontSize: 12 }}>Default modules: {selected.default_modules.join(" · ")}</p>
           </div> : null}
           <button disabled={saving || !businessName.trim() || !templateKey} type="submit" style={buttonStyle}>{saving ? "Creating workspace…" : "Create business workspace"}</button>
-          {message ? <p role="status" className="notice">{message}</p> : null}
+          {message ? <p role="status" aria-live="polite" className="notice">{message}</p> : null}
         </form>
       )}
     </section>
