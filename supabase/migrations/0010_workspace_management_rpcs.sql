@@ -49,8 +49,9 @@ begin
     where pp.user_id = p_actor_user_id and pp.role = 'owner' and pp.status = 'active'
   ) then raise exception 'Active portal owner access is required' using errcode = '42501'; end if;
   if p_request_id is null or p_workspace_id is null or p_email is null or length(btrim(p_email)) > 254
-     or btrim(p_email) !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}
-     or p_status is null or p_status not in ('invited','active','disabled') then
+     or btrim(p_email) !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$'
+     or p_role is null or p_role not in ('admin','manager','staff','cashier','viewer')
+     or p_status is null or p_status not in ('invited','active','disabled')
     raise exception 'Valid email, non-owner role and member status are required' using errcode = '22023';
   end if;
   select bw.business_id into v_business_id from owner_portal.business_workspaces bw
