@@ -5,6 +5,7 @@ const route = await readFile("src/app/api/owner/businesses/route.ts", "utf8");
 const provisioning = await readFile("supabase/migrations/0008_atomic_business_workspace_provisioning.sql", "utf8");
 const publicRpc = await readFile("supabase/migrations/0009_public_business_provisioning_rpc.sql", "utf8");
 const registry = await readFile("supabase/migrations/0007_ekhaya_businesses_registry.sql", "utf8");
+const integration = await readFile("supabase/tests/business_registry_provisioning.integration.sql", "utf8");
 
 assert.match(route, /requirePortalOwner\("businesses\.registry\.create"\)/);
 assert.match(route, /db\.rpc\("register_business_workspace"/);
