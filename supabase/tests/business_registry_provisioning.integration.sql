@@ -106,6 +106,18 @@ begin
     null;
   end;
 
+  begin
+    perform public.register_business_workspace(
+      'Unauthorised Actor Test',
+      'cleaning_services',
+      gen_random_uuid(),
+      gen_random_uuid()
+    );
+    raise exception 'Unauthorised actor unexpectedly succeeded';
+  exception when sqlstate '42501' then
+    null;
+  end;
+
   select count(*) into v_after_businesses from owner_portal.businesses;
   if v_after_businesses <> v_before_businesses + 1 then
     raise exception 'Invalid template request created partial business data';
