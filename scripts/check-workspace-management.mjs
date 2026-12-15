@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [migration, route, detail, integrationTest] = await Promise.all([
+const [migration, route, detail, integrationTest, managementUi] = await Promise.all([
   readFile("supabase/migrations/0010_workspace_management_rpcs.sql", "utf8"),
   readFile("src/app/api/owner/workspaces/[workspaceId]/route.ts", "utf8"),
   readFile("src/app/businesses/[businessId]/page.tsx", "utf8"),
   readFile("supabase/tests/workspace_management.integration.sql", "utf8"),
+  readFile("src/app/businesses/[businessId]/workspace-management.tsx", "utf8"),
 ]);
 
 for (const fn of ["set_workspace_module_enabled", "set_workspace_member", "register_workspace_product_mapping"]) {
@@ -37,5 +38,10 @@ assert.match(integrationTest, /register_workspace_product_mapping/);
 assert.match(integrationTest, /unique_violation/);
 assert.match(integrationTest, /rollback;/i);
 assert.match(integrationTest, /owner-promotion@example.com/);
+assert.match(managementUi, /set_module/);
+assert.match(managementUi, /set_member/);
+assert.match(managementUi, /register_product/);
+assert.match(managementUi, /does not send an invitation email/);
+assert.match(managementUi, /remain pending until separately verified/);
 
 console.log("Workspace management security regression checks passed.");
