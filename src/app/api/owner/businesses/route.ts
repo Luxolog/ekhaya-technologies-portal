@@ -31,11 +31,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Provide a valid business name, industry and template." }, { status: 400 });
   }
   const db = createAdminClient();
-  const { data: template, error: templateError } = await db.schema("owner_portal").from("industry_templates").select("id,default_modules").eq("template_key",templateKey).eq("status","active").maybeSingle();
+  const { data: template, error: templateError } = await db.schema("owner_portal").from("industry_templates").select("id,industry,default_modules").eq("template_key",templateKey).eq("status","active").maybeSingle();
   if (templateError || !template) return NextResponse.json({ error: "The selected industry template is unavailable." }, { status: 400 });
 
   const { data: business, error } = await db.schema("owner_portal").from("businesses").insert({
-    business_name: businessName, industry, template_id: template.id, created_by: user.id,
+    business_name: businessName, industry: template.industry, template_id: template.id, created_by: user.id,
   }).select("id,business_name,industry,status,created_at").single();
   if (error || !business) return NextResponse.json({ error: "Business could not be created." }, { status: 500 });
 
