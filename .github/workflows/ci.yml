@@ -27,6 +27,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Registry provisioning regression checks
+        run: npm run test:registry
       - name: Typecheck
         run: npm run typecheck
       - name: Lint
