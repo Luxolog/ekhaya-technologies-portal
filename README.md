@@ -4,12 +4,15 @@ The master control centre for the Ekhaya Technologies ecosystem. It provides cen
 
 ## Product register
 
-- **Ekhaya Hub** — merchants, stores, products and subscriptions.
-- **Ekhaya POS** — businesses, tills, branches, sales, staff and inventory.
+The five core products are:
+
+- **Ekhaya K53** — K53 learner registration, learning, practice assessments, results and learner access management.
+- **Ekhaya Hub** — merchants, stores, products, storefronts and subscriptions.
 - **Ekhaya Price Checker** — sellers, marketplace searches, credits and usage.
-- **Ekhaya Business Leads** — lead inventory, allocations, subscriptions and payments.
-- **Digital Solutions** — client projects, service delivery, support and renewals.
-- **Future products** — added through the master product register and standard integration contract.
+- **Ekhaya Elevate** — business growth, prospect CRM, website audits and verified merchant handoff.
+- **Ekhaya POS** — businesses, tills, branches, sales, staff and inventory.
+
+Additional registered modules include **Ekhaya Business Leads** (lead inventory, allocations, subscriptions and payments) and **Digital Solutions** (client projects, service delivery, support and renewals). These are distinct from the five core products. T’s Driving School is not part of this register.
 
 The dashboard must clearly distinguish connected live data from products that are registered but not yet integrated. It must never display fabricated or placeholder counts as live figures.
 
@@ -41,7 +44,7 @@ The master portal's own platform subscription revenue is distinct from Hub merch
 
 ## Current integration status
 
-Development adapters and owner-only views are being built for Hub, Price Checker and POS. Hub's signed summary, merchant, store and activity endpoints; Price Checker's source-schema summary and paginated seller directory; and POS's signed summary and business directory have development implementations. They must not be described as production-connected until server environment variables are configured, required product-side migrations are applied in the approved environment, and end-to-end source-data tests pass. Business Leads and Digital Solutions remain registered but are not part of this integration milestone.
+Five core products are registered in the ecosystem scope: Ekhaya K53, Hub, Price Checker, Elevate and POS. Registration is not a connection status. Development adapters and owner-only views are being built for Hub, Price Checker and POS. Ekhaya K53 and Ekhaya Elevate are registered in the core product scope but do not yet have verified live data connections in this portal. Hub's signed summary, merchant, store and activity endpoints; Price Checker's source-schema summary and paginated seller directory; and POS's signed summary and business directory have development implementations. They must not be described as production-connected until server environment variables are configured, required product-side migrations are applied in the approved environment, and end-to-end source-data tests pass. Ekhaya K53 and Ekhaya Elevate are registered for oversight, but their source repositories, integration contracts, credentials and live data connections must be confirmed and tested before they are represented as connected. Business Leads and Digital Solutions remain registered but are not part of this five-product integration milestone.
 
 ## Deployment
 
