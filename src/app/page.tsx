@@ -5,13 +5,13 @@ import { getPriceCheckerSummary } from "@/lib/price-checker-summary";
 import LogoutButton from "./logout-button";
 
 const platforms = [
-  { key: "elevate", name: "Ekhaya Elevate", description: "Prospect CRM, website audits and verified merchant handoff.", href: "/elevate-conversions", area: "Growth" },
+  { key: "k53", name: "Ekhaya K53", description: "K53 learner platform, practice assessments, results and learner access.", href: null, area: "Learning", status: "Registered · integration pending" },
   { key: "hub", name: "Ekhaya Hub", description: "Online stores, merchants, products and subscriptions.", href: "/hub-merchants", area: "Commerce" },
-  { key: "pos", name: "Ekhaya POS", description: "Merchant businesses, recorded sales, products, stock and subscriptions.", href: "/pos", area: "Commerce" },
   { key: "price-checker", name: "Ekhaya Price Checker", description: "Marketplace sellers, searches, credits and usage.", href: "/price-checker", area: "Intelligence" },
-  { key: "business-leads", name: "Ekhaya Business Leads", description: "Lead inventory, allocations, subscriptions and payments.", href: null, area: "Growth" },
-  { key: "digital-solutions", name: "Digital Solutions", description: "Client projects, service delivery, support and renewals.", href: null, area: "Services" },
-  { key: "future", name: "Future Ekhaya Products", description: "Register and connect new products through the master portal.", href: null, area: "Platform" },
+  { key: "elevate", name: "Ekhaya Elevate", description: "Business growth, prospect CRM, website audits and merchant handoff.", href: "/elevate-conversions", area: "Growth", status: "Registered · integration pending" },
+  { key: "pos", name: "Ekhaya POS", description: "Merchant businesses, tills, branches, sales, staff and inventory.", href: "/pos", area: "Commerce" },
+  { key: "business-leads", name: "Ekhaya Business Leads", description: "Lead inventory, allocations, subscriptions and payments.", href: null, area: "Growth", status: "Registered · integration pending" },
+  { key: "digital-solutions", name: "Digital Solutions", description: "Client projects, service delivery, support and renewals.", href: null, area: "Services", status: "Registered · integration pending" },
 ];
 
 function Metric({ label, value, note }: { label: string; value: string | number; note: string }) {
@@ -22,7 +22,8 @@ export default async function DashboardPage() {
   const { user } = await requirePortalOwner();
   const [priceChecker, hub, pos] = await Promise.all([getPriceCheckerSummary(user.id), getHubSummary(), getPosSummary()]);
   const connectedCount = Number(Boolean(priceChecker)) + Number(Boolean(hub)) + Number(Boolean(pos));
-  const activeModules = platforms.length;
+  const coreProducts = platforms.filter((platform) => ["k53", "hub", "price-checker", "elevate", "pos"].includes(platform.key));
+  const activeModules = coreProducts.length;
 
   return (
     <div className="shell">
@@ -69,8 +70,8 @@ export default async function DashboardPage() {
 
         <div className="section-head"><h2>Group overview</h2><span>Only verified source data is shown</span></div>
         <section className="grid" aria-label="Group overview metrics">
-          <Metric label="Products in master register" value={activeModules} note="Including products awaiting integration" />
-          <Metric label="Connected data sources" value={connectedCount} note="Hub, POS and Price Checker source checks" />
+          <Metric label="Products in master register" value={activeModules} note="Five core Ekhaya products in scope" />
+          <Metric label="Connected data sources" value={connectedCount} note="Only configured source connections returning verified data" />
           <Metric label="Price Checker sellers" value={priceChecker?.sellerAccounts ?? "—"} note={priceChecker ? `${priceChecker.activeSellerAccounts} active accounts` : "Live connection unavailable"} />
           <Metric label="Price Checker subscriptions" value={priceChecker?.subscriptions ?? "—"} note={priceChecker ? `${priceChecker.activeSubscriptions} active subscriptions` : "Live connection unavailable"} />
           <Metric label="Price Checker API requests today" value={priceChecker?.usageRequestsToday ?? "—"} note={priceChecker ? "Exact count from the API usage ledger" : "Live connection unavailable"} />
@@ -86,10 +87,11 @@ export default async function DashboardPage() {
         <section className="platform-grid">
           {platforms.map((platform) => {
             const connected = platform.key === "hub" ? Boolean(hub) : platform.key === "price-checker" ? Boolean(priceChecker) : platform.key === "pos" ? Boolean(pos) : false;
+            const statusText = connected ? "Connected · data available" : platform.status ?? "Integration required";
             return <article className="panel platform-card" key={platform.key}>
-              <div className="platform-heading"><span className="platform-icon">{platform.name.split(" ").map(word => word[0]).slice(0, 2).join("")}</span><span className={connected ? "status status-live" : "status"}>{connected ? "Connected · data available" : "Integration required"}</span></div>
+              <div className="platform-heading"><span className="platform-icon">{platform.name.split(" ").map(word => word[0]).slice(0, 2).join("")}</span><span className={connected ? "status status-live" : "status"}>{statusText}</span></div>
               <div><div className="platform-area">{platform.area}</div><h3>{platform.name}</h3><p>{platform.description}</p></div>
-              <div className="product-foot">{platform.href ? <Link href={platform.href}>Open administration →</Link> : <span>Master module reserved</span>}<span>{connected ? "Live summary" : "Not reporting"}</span></div>
+              <div className="product-foot">{platform.href ? <Link href={platform.href}>Open administration →</Link> : <span>Master module reserved</span>}<span>{connected ? "Live summary" : "No live data"}</span></div>
             </article>;
           })}
         </section>
