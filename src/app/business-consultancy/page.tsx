@@ -59,7 +59,7 @@ export default async function BusinessConsultancyPage() {
             {workspaces.map((item) => <article key={item.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-emerald-300">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-sm font-bold text-emerald-800">{item.icon}</span>
               <h3 className="mt-4 font-semibold">{item.title}</h3><p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">{item.detail}</p>
-              <span className="mt-4 inline-block text-xs font-semibold uppercase tracking-wide text-slate-400">Module · build pending</span>
+              <Link href={item.href} className="mt-4 inline-block text-sm font-semibold text-emerald-700 hover:text-emerald-900">Open module →</Link>
             </article>)}
           </div>
         </section>
