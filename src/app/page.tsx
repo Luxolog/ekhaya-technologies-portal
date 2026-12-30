@@ -10,7 +10,7 @@ const platforms = [
   { key: "pos", name: "Ekhaya POS", description: "Merchant businesses, recorded sales, products, stock and subscriptions.", href: "/pos", area: "Commerce" },
   { key: "price-checker", name: "Ekhaya Price Checker", description: "Marketplace sellers, searches, credits and usage.", href: "/price-checker", area: "Intelligence" },
   { key: "business-leads", name: "Ekhaya Business Leads", description: "Lead inventory, allocations, subscriptions and payments.", href: null, area: "Growth" },
-  { key: "digital-solutions", name: "Digital Solutions", description: "Client projects, service delivery, support and renewals.", href: null, area: "Services" },
+  { key: "digital-solutions", name: "Digital Solutions", description: "Client projects, service delivery, support and renewals.", href: null, area: "Services" },\n  { key: "business-consultancy", name: "Ekhaya Business Consultancy", description: "Client business assessments, improvement plans, implementation and performance reviews.", href: "/business-consultancy", area: "Services" },
   { key: "future", name: "Future Ekhaya Products", description: "Register and connect new products through the master portal.", href: null, area: "Platform" },
 ];
 
@@ -34,7 +34,7 @@ export default async function DashboardPage() {
         <div className="nav-label">Master workspace</div>
         <Link className="nav-item active" href="/">Overview</Link>
         <Link className="nav-item" href="#platforms">All platforms</Link>
-        <Link className="nav-item" href="/elevate-conversions">Elevate prospect conversion</Link>
+        <Link className="nav-item" href="/elevate-conversions">Elevate prospect conversion</Link>\n        <Link className="nav-item" href="/business-consultancy">Business Consultancy system</Link>
         <Link className="nav-item" href="/hub">Hub overview</Link>
         <Link className="nav-item" href="/hub-merchants">Hub merchants</Link>
         <Link className="nav-item" href="/hub/stores">Hub stores</Link>
